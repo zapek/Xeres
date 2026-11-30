@@ -13,8 +13,7 @@ on:
       - reopened
 
 env:
-  JAVA_VERSION: '25.0.5.1'
-  JAVA_DISTRIBUTION: 'graalvm'
+  GRAALVM_VERSION: '25.0.5.1'
 
 jobs:
   analyze:
@@ -38,8 +37,8 @@ jobs:
       - name: Set up JDK
         uses: graalvm/setup-graalvm@v1
         with:
-          version: ${{ env.JAVA_VERSION }}
-          distribution: ${{ env.JAVA_DISTRIBUTION }}
+          version: ${{ env.GRAALVM_VERSION }}
+          distribution: 'graalvm'
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Initialize CodeQL

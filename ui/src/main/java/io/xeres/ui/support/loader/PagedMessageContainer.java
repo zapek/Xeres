@@ -116,6 +116,12 @@ class PagedMessageContainer<M extends GxsMessage> implements MessageContainer<M>
 	}
 
 	@Override
+	public boolean remove(M message)
+	{
+		return messages.remove(message);
+	}
+
+	@Override
 	public void setMessageReadState(Long messageId, boolean read)
 	{
 		for (var i = 0; i < messages.size(); i++)

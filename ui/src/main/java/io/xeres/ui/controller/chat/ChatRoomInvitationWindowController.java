@@ -141,12 +141,17 @@ public class ChatRoomInvitationWindowController implements WindowController
 				.map(peerHolderTreeItem -> peerHolderTreeItem.getValue().getLocation())
 				.collect(Collectors.toSet());
 
-		invitedItems.clear();
 		peersTree.setRoot(null);
 
 		chatClient.inviteLocationsToChatRoom(chatRoomId, selectedLocations)
 				.subscribe();
 
 		UiUtils.closeWindow(event);
+	}
+
+	@Override
+	public void onHidden()
+	{
+		invitedItems.clear();
 	}
 }

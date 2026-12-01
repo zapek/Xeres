@@ -32,14 +32,19 @@
         <rowConstraints>
             <RowConstraints vgrow="ALWAYS"/>
             <RowConstraints vgrow="ALWAYS"/>
+            <RowConstraints vgrow="ALWAYS"/>
+            <RowConstraints vgrow="ALWAYS"/>
         </rowConstraints>
-        <Label text="To:"/>
-        <TextField fx:id="to" GridPane.columnIndex="1">
-        </TextField>
-        <Label text="%subject" GridPane.rowIndex="1"/>
-        <TextField fx:id="subject" GridPane.columnIndex="1" GridPane.rowIndex="1">
+        <Button fx:id="toButton" text="%mail.to"/>
+        <FlowPane fx:id="to" GridPane.columnIndex="1" hgap="4" vgap="4" alignment="CENTER_LEFT" prefWrapLength="Infinity" styleClass="border-default, border-radius, recipient-group"/>
+        <Button fx:id="ccButton" GridPane.rowIndex="1" text="%mail.cc"/>
+        <FlowPane fx:id="cc" GridPane.rowIndex="1" GridPane.columnIndex="1" hgap="4" vgap="4" alignment="CENTER_LEFT" prefWrapLength="Infinity" styleClass="border-default, border-radius, recipient-group"/>
+        <Button fx:id="bccButton" GridPane.rowIndex="2" text="%mail.bcc"/>
+        <FlowPane fx:id="bcc" GridPane.rowIndex="2" GridPane.columnIndex="1" hgap="4" vgap="4" alignment="CENTER_LEFT" prefWrapLength="Infinity" styleClass="border-default, border-radius, recipient-group"/>
+        <Label text="%subject" GridPane.rowIndex="3"/>
+        <TextField fx:id="subject" GridPane.columnIndex="1" GridPane.rowIndex="3">
             <tooltip>
-                <Tooltip showDuration="1m" maxWidth="300" wrapText="true" text="%forum.editor.thread.description"/>
+                <Tooltip showDuration="1m" maxWidth="300" wrapText="true" text="%mail.editor.subject.description"/>
             </tooltip>
         </TextField>
     </GridPane>

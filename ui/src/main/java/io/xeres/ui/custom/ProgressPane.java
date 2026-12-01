@@ -34,7 +34,7 @@ public class ProgressPane extends StackPane
 
 	/// Shows the progress, but only after a certain delay, to avoid UI flickering in case the progress is quick.
 	///
-	/// @param show`true` to show the progress, `false` to remove it.
+	/// @param show `true` to show the progress, `false` to remove it.
 	public void showProgress(boolean show)
 	{
 		setupProgressIndicatorIfNeeded();

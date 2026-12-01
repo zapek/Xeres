@@ -26,9 +26,10 @@ import io.xeres.ui.controller.common.GxsMessage;
 
 import java.time.Instant;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
-public class MailMessage implements GxsMessage
+public class MailMessage implements GxsMessage, Cloneable
 {
 	private long id;
 	private MailType type;
@@ -234,5 +235,31 @@ public class MailMessage implements GxsMessage
 	public void setStarred(boolean starred)
 	{
 		this.starred = starred;
+	}
+
+	@Override
+	public boolean equals(Object o)
+	{
+		if (!(o instanceof MailMessage that)) return false;
+		return id == that.id;
+	}
+
+	@Override
+	public int hashCode()
+	{
+		return Objects.hashCode(id);
+	}
+
+	@Override
+	public MailMessage clone()
+	{
+		try
+		{
+			return (MailMessage) super.clone();
+		}
+		catch (CloneNotSupportedException _)
+		{
+			throw new AssertionError();
+		}
 	}
 }

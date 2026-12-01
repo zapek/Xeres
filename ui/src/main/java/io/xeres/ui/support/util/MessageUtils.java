@@ -17,10 +17,15 @@
  * along with Xeres.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package io.xeres.ui.custom.recipientselector;
+package io.xeres.ui.support.util;
 
-import io.xeres.common.id.Identifier;
-
-public record Recipient(String displayName, Identifier identifier)
+public final class MessageUtils
 {
+	public static final String REPLY_RE_PREFIX = "Re: ";
+	public static final String FWD_PREFIX = "Fwd: ";
+
+	private MessageUtils()
+	{
+		throw new UnsupportedOperationException("Utility class");
+	}
 }

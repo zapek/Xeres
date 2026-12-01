@@ -37,15 +37,29 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import static io.xeres.common.mail.MailType.*;
 import static org.apache.commons.collections4.CollectionUtils.emptyIfNull;
 
 @Service
 public class MailService
 {
+	private record FromToRule(MailType target, Set<MailType> sources)
+	{
+	}
+
+	private static final FromToRule[] MAILBOX_MOVE_RULES = {
+			new FromToRule(INBOX, Set.of()),
+			new FromToRule(DRAFT, Set.of()),
+			new FromToRule(OUTBOX, Set.of()),
+			new FromToRule(SENT, Set.of()),
+			new FromToRule(TRASH, Set.of(INBOX, DRAFT, SENT))
+	};
+
 	private final MailMessageRepository mailMessageRepository;
 	private final MailNotificationService mailNotificationService;
 	private final MailDestinationRepository mailDestinationRepository;
@@ -59,7 +73,7 @@ public class MailService
 
 	public void saveIncomingMailMessage(Instant sent, Identifier from, String subject, String message, Set<LocationIdentifier> locationsTo, Set<GxsId> identitiesTo, @Nullable Set<LocationIdentifier> locationsCc, @Nullable Set<GxsId> identitiesCc, FileSet attachments)
 	{
-		var mailMessage = new MailMessage(MailType.INBOX,
+		var mailMessage = new MailMessage(INBOX,
 				sent,
 				from instanceof LocationIdentifier locationFrom ? locationFrom : null,
 				from instanceof GxsId identityFrom ? identityFrom : null,
@@ -136,5 +150,30 @@ public class MailService
 		var message = mailMessageRepository.findById(messageId).orElseThrow();
 		message.setRead(read);
 		mailNotificationService.setMessageReadState(message.getType(), message.getId(), read);
+	}
+
+	@Transactional
+	public void moveMessage(long messageId, MailType from, MailType to)
+	{
+		var message = mailMessageRepository.findById(messageId).orElseThrow();
+		if (Arrays.stream(MAILBOX_MOVE_RULES)
+				.noneMatch(rule -> rule.target == to && rule.sources().contains(from)))
+		{
+			throw new IllegalArgumentException("It's not possible to move a mail message from " + from + " to " + to);
+		}
+		message.setType(to);
+		mailNotificationService.moveMailMessages(List.of(message), from, to);
+	}
+
+	@Transactional
+	public void deleteMessage(long messageId)
+	{
+		var message = mailMessageRepository.findById(messageId).orElseThrow();
+		if (message.getType() != TRASH)
+		{
+			throw new IllegalArgumentException("Message must be in TRASH folder to be deleted");
+		}
+		mailMessageRepository.delete(message);
+		mailNotificationService.removeMailMessages(List.of(message));
 	}
 }

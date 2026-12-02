@@ -288,19 +288,19 @@ public class MailViewController implements Controller, OnDemandLoaderAction<Mail
 
 			cm.getItems().stream()
 					.filter(menuItem -> DELETE_MENU_ID.equals(menuItem.getId()))
-					.forEach(menuItem -> menuItem.setVisible(treeItem.getValue().getType() == TRASH));
+					.findFirst().ifPresent(menuItem -> menuItem.setVisible(treeItem.getValue().getType() == TRASH));
 
 			cm.getItems().stream()
 					.filter(menuItem -> TRASH_MENU_ID.equals(menuItem.getId()))
-					.forEach(menuItem -> menuItem.setVisible(treeItem.getValue().getType() != TRASH));
+					.findFirst().ifPresent(menuItem -> menuItem.setVisible(treeItem.getValue().getType() != TRASH));
 
 			cm.getItems().stream()
 					.filter(menuItem -> MARK_READ_MENU_ID.equals(menuItem.getId()))
-					.forEach(menuItem -> menuItem.setVisible(!treeItem.getValue().isRead()));
+					.findFirst().ifPresent(menuItem -> menuItem.setVisible(!treeItem.getValue().isRead()));
 
 			cm.getItems().stream()
 					.filter(menuItem -> MARK_UNREAD_MENU_ID.equals(menuItem.getId()))
-					.forEach(menuItem -> menuItem.setVisible(treeItem.getValue().isRead()));
+					.findFirst().ifPresent(menuItem -> menuItem.setVisible(treeItem.getValue().isRead()));
 
 			return true;
 		});

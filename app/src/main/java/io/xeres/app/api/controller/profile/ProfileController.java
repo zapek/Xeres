@@ -134,6 +134,7 @@ public class ProfileController
 	                                     @RequestParam(value = "locationIdentifier", required = false) String locationIdentifierString,
 	                                     @RequestParam(value = "pgpIdentifier", required = false) String pgpIdentifierString,
 	                                     @RequestParam(value = "pgpFingerprint", required = false) String pgpFingerprintString,
+	                                     @RequestParam(value = "acceptedOnly", defaultValue = "false") boolean acceptedOnly,
 	                                     @RequestParam(value = "withLocations", defaultValue = "false") boolean withLocations)
 	{
 		if (isNotBlank(name))
@@ -157,7 +158,8 @@ public class ProfileController
 			var profile = profileService.findProfileByPgpIdentifier(Long.parseUnsignedLong(pgpIdentifierString, 16));
 			return profile.map(p -> List.of(withLocations ? toDeepDTO(p) : toDTO(p))).orElse(Collections.emptyList());
 		}
-		return toDTOs(profileService.getAllProfiles());
+		var profiles = acceptedOnly ? profileService.getAllAcceptedProfiles() : profileService.getAllProfiles();
+		return withLocations ? toDeepDTOs(profiles) : toDTOs(profiles);
 	}
 
 	@PostMapping

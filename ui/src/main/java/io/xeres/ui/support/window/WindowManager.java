@@ -54,6 +54,8 @@ import io.xeres.ui.controller.help.HelpWindowController;
 import io.xeres.ui.controller.id.AddRsIdWindowController;
 import io.xeres.ui.controller.mail.CreateMailRequest;
 import io.xeres.ui.controller.mail.MailEditorWindowController;
+import io.xeres.ui.controller.mail.Recipient;
+import io.xeres.ui.controller.mail.RecipientSelectorWindowController;
 import io.xeres.ui.controller.messaging.BroadcastWindowController;
 import io.xeres.ui.controller.messaging.MessagingWindowController;
 import io.xeres.ui.controller.qrcode.CameraWindowController;
@@ -373,7 +375,7 @@ public class WindowManager implements SmartLifecycle
 		Platform.runLater(() ->
 				getOpenedWindow(MailEditorWindowController.class, createMailRequest.toString()).ifPresentOrElse(Window::requestFocus,
 						() -> {
-							var mailEditor = new MailEditorWindowController(markdownService, locationClient, mailClient, bundle);
+							var mailEditor = new MailEditorWindowController(markdownService, locationClient, mailClient, this, bundle);
 
 							UiWindow.builder("/view/mail/mail_editor_view.fxml", mailEditor)
 									.setLocalId(createMailRequest.toString())
@@ -647,6 +649,17 @@ public class WindowManager implements SmartLifecycle
 						.setParent(rootWindow)
 						.setTitle(bundle.getString("chat.room.invite.window-title"))
 						.setUserData(chatRoom)
+						.build()
+						.open());
+	}
+
+	public void openRecipientSelector(Window parent, Consumer<List<Recipient>> result)
+	{
+		Platform.runLater(() ->
+				UiWindow.builder(RecipientSelectorWindowController.class)
+						.setParent(parent)
+						.setUserData(result)
+						.setTitle(bundle.getString("mail.recipient.title"))
 						.build()
 						.open());
 	}

@@ -91,4 +91,10 @@ public class AuthenticationWindowController implements WindowController
 		}
 		UiUtils.getWindow(cancelButton).setOnCloseRequest(_ -> result.accept(false));
 	}
+
+	@Override
+	public void onHidden()
+	{
+		password.clear();
+	}
 }

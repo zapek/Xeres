@@ -49,7 +49,7 @@ public final class MailMapper
 
 		return new MailMessageDTO(
 				mail.getId(),
-				null,
+				mail.getType(),
 				null,
 				mail.getLocationFrom(),
 				mail.getIdentityFrom(),

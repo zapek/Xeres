@@ -21,6 +21,7 @@ package io.xeres.app.database.model.mail;
 
 import io.xeres.common.id.GxsId;
 import io.xeres.common.id.LocationIdentifier;
+import io.xeres.common.mail.MailType;
 
 import java.time.Instant;
 
@@ -38,6 +39,8 @@ public interface MailMessageSummary
 	Instant getPublished();
 
 	String getSubject();
+
+	MailType getType();
 
 	boolean isRead();
 

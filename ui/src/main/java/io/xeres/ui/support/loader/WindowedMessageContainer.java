@@ -59,7 +59,13 @@ class WindowedMessageContainer<M extends GxsMessage> implements MessageContainer
 	@Override
 	public boolean insert(M message)
 	{
-		return false;
+		return false; // XXX
+	}
+
+	@Override
+	public boolean remove(M message)
+	{
+		return messages.remove(message);
 	}
 
 	@Override

@@ -33,6 +33,8 @@ interface MessageContainer<M extends GxsMessage>
 	/// @return true if the message has been inserted, false if it has updated an already existing entry
 	boolean insert(M message);
 
+	boolean remove(M message);
+
 	/// Sets the read status of a message.
 	///
 	/// @param messageId the message id, it can be null, in that case, every message in the group is concerned

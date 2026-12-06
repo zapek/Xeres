@@ -28,6 +28,7 @@ import io.xeres.common.mail.MailType;
 import io.xeres.common.rest.ScrollDirection;
 import io.xeres.common.rest.forum.UpdateMailMessageReadRequest;
 import io.xeres.common.rest.mail.CreateMailMessageRequest;
+import io.xeres.common.rest.mail.MoveMailMessageRequest;
 import io.xeres.common.util.RemoteUtils;
 import io.xeres.ui.controller.mail.MailFolder;
 import io.xeres.ui.model.mail.MailMapper;
@@ -159,6 +160,25 @@ public class MailClient implements GxsGroupClient<MailFolder>, GxsMessageClient<
 		return webClient.patch()
 				.uri("/messages")
 				.bodyValue(request)
+				.retrieve()
+				.bodyToMono(Void.class);
+	}
+
+	public Mono<Void> moveMailMessage(long messageId, MailType from, MailType to)
+	{
+		var request = new MoveMailMessageRequest(from, to);
+
+		return webClient.post()
+				.uri("/messages/{messageId}/move", messageId)
+				.bodyValue(request)
+				.retrieve()
+				.bodyToMono(Void.class);
+	}
+
+	public Mono<Void> deleteMailMessage(long messageId)
+	{
+		return webClient.delete()
+				.uri("/messages/{messageId}", messageId)
 				.retrieve()
 				.bodyToMono(Void.class);
 	}

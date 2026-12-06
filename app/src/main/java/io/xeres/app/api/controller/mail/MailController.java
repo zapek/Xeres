@@ -39,6 +39,7 @@ import io.xeres.common.mail.MailType;
 import io.xeres.common.rest.ScrollRequest;
 import io.xeres.common.rest.forum.UpdateMailMessageReadRequest;
 import io.xeres.common.rest.mail.CreateMailMessageRequest;
+import io.xeres.common.rest.mail.MoveMailMessageRequest;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.*;
 import org.springframework.data.web.PageableDefault;
@@ -176,5 +177,23 @@ public class MailController
 	public void setMailMessageReadState(@Valid @RequestBody UpdateMailMessageReadRequest request)
 	{
 		mailService.setMessageReadState(request.messageId(), request.read());
+	}
+
+	@PostMapping("/messages/{messageId}/move")
+	@Operation(summary = "Moves a mail message")
+	@ApiResponse(responseCode = "204", description = "Mail message moved successfully")
+	public ResponseEntity<Void> moveMailMessage(@PathVariable long messageId, @Valid @RequestBody MoveMailMessageRequest request)
+	{
+		mailService.moveMessage(messageId, request.fromType(), request.toType());
+		return ResponseEntity.noContent().build();
+	}
+
+	@DeleteMapping("/messages/{messageId}")
+	@Operation(summary = "Deletes a mail message, can only be done from the TRASH folder")
+	@ApiResponse(responseCode = "204", description = "Mail message deleted successfully")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void deleteMailMessage(@PathVariable long messageId)
+	{
+		mailService.deleteMessage(messageId);
 	}
 }

@@ -110,6 +110,10 @@
     -fx-padding: 8px;
 }
 
+.recipient-group {
+    -fx-padding: 2px 2px 2px 2px;
+}
+
 .hamburger-menu-bar {
     -fx-background-color: transparent;
 }

@@ -235,9 +235,10 @@ public class MailEditorWindowController implements WindowController
 
 		if (createMailRequest.replyMode() == ReplyMode.NONE)
 		{
-			assert createMailRequest.toIdentifier() != null;
-
-			addRecipient(List.of(new Recipient(createMailRequest.toIdentifier().toString(), createMailRequest.toIdentifier())), tos, to);
+			if (createMailRequest.toIdentifier() != null)
+			{
+				addRecipient(List.of(new Recipient(createMailRequest.toIdentifier().toString(), createMailRequest.toIdentifier())), tos, to);
+			}
 		}
 		else
 		{

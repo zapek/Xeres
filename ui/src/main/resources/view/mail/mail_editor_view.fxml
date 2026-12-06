@@ -25,9 +25,12 @@
 <?import javafx.scene.layout.*?>
 <VBox alignment="CENTER" prefWidth="640" prefHeight="480" minWidth="320.0" minHeight="256.0" styleClass="base-spacing" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml">
     <GridPane hgap="8" vgap="8">
+        <!-- Beware! This GridPane uses dynamic row placements -->
         <columnConstraints>
             <ColumnConstraints hgrow="NEVER" minWidth="10.0"/>
             <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0"/>
+            <ColumnConstraints hgrow="NEVER" minWidth="10.0"/>
+            <ColumnConstraints hgrow="NEVER" minWidth="10.0"/>
         </columnConstraints>
         <rowConstraints>
             <RowConstraints vgrow="ALWAYS"/>
@@ -37,12 +40,14 @@
         </rowConstraints>
         <Button fx:id="toButton" text="%mail.to"/>
         <FlowPane fx:id="to" GridPane.columnIndex="1" hgap="4" vgap="4" alignment="CENTER_LEFT" prefWrapLength="Infinity" styleClass="border-default, border-radius, recipient-group"/>
-        <Button fx:id="ccButton" GridPane.rowIndex="1" text="%mail.cc"/>
-        <FlowPane fx:id="cc" GridPane.rowIndex="1" GridPane.columnIndex="1" hgap="4" vgap="4" alignment="CENTER_LEFT" prefWrapLength="Infinity" styleClass="border-default, border-radius, recipient-group"/>
-        <Button fx:id="bccButton" GridPane.rowIndex="2" text="%mail.bcc"/>
-        <FlowPane fx:id="bcc" GridPane.rowIndex="2" GridPane.columnIndex="1" hgap="4" vgap="4" alignment="CENTER_LEFT" prefWrapLength="Infinity" styleClass="border-default, border-radius, recipient-group"/>
-        <Label text="%subject" GridPane.rowIndex="3"/>
-        <TextField fx:id="subject" GridPane.columnIndex="1" GridPane.rowIndex="3">
+        <Button fx:id="addCcButton" GridPane.columnIndex="2" text="%mail.cc" styleClass="flat"/>
+        <Button fx:id="addBccButton" GridPane.columnIndex="3" text="%mail.bcc" styleClass="flat"/>
+        <Button fx:id="ccButton" GridPane.rowIndex="1" text="%mail.cc" visible="false" managed="false"/>
+        <FlowPane fx:id="cc" GridPane.rowIndex="1" GridPane.columnIndex="1" GridPane.columnSpan="3" hgap="4" vgap="4" alignment="CENTER_LEFT" prefWrapLength="Infinity" styleClass="border-default, border-radius, recipient-group" visible="false" managed="false"/>
+        <Button fx:id="bccButton" GridPane.rowIndex="1" text="%mail.bcc" visible="false" managed="false"/>
+        <FlowPane fx:id="bcc" GridPane.rowIndex="1" GridPane.columnIndex="1" GridPane.columnSpan="3" hgap="4" vgap="4" alignment="CENTER_LEFT" prefWrapLength="Infinity" styleClass="border-default, border-radius, recipient-group" visible="false" managed="false"/>
+        <Label fx:id="subjectLabel" text="%subject" GridPane.rowIndex="1"/>
+        <TextField fx:id="subject" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.columnSpan="3">
             <tooltip>
                 <Tooltip showDuration="1m" maxWidth="300" wrapText="true" text="%mail.editor.subject.description"/>
             </tooltip>

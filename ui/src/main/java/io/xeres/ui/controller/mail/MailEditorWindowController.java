@@ -34,13 +34,14 @@ import io.xeres.ui.support.util.Requester;
 import io.xeres.ui.support.util.UiUtils;
 import io.xeres.ui.support.window.WindowManager;
 import javafx.application.Platform;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.GridPane;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignD;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.HashSet;
 import java.util.List;
@@ -54,8 +55,6 @@ import static org.apache.commons.lang3.StringUtils.isBlank;
 
 public class MailEditorWindowController implements WindowController
 {
-	private static final Logger log = LoggerFactory.getLogger(MailEditorWindowController.class);
-
 	@FXML
 	private Button toButton;
 
@@ -67,6 +66,12 @@ public class MailEditorWindowController implements WindowController
 	private Button ccButton;
 
 	@FXML
+	private Button addCcButton;
+
+	@FXML
+	private Button addBccButton;
+
+	@FXML
 	private FlowPane cc;
 	private final Set<Recipient> ccs = new HashSet<>();
 
@@ -76,6 +81,9 @@ public class MailEditorWindowController implements WindowController
 	@FXML
 	private FlowPane bcc;
 	private final Set<Recipient> bccs = new HashSet<>();
+
+	@FXML
+	private Label subjectLabel;
 
 	@FXML
 	private TextField subject;
@@ -122,6 +130,19 @@ public class MailEditorWindowController implements WindowController
 				bccs.stream().map(Recipient::identifier).collect(Collectors.toSet()),
 				subject.getText(),
 				editorView.getText()));
+
+		addCcButton.setOnAction(_ -> enableCcField(true));
+		setCloseContextMenu(ccButton, _ -> enableCcField(false));
+		addBccButton.setOnAction(_ -> enableBccField(true));
+		setCloseContextMenu(bccButton, _ -> enableBccField(false));
+	}
+
+	private void setCloseContextMenu(Button button, EventHandler<ActionEvent> event)
+	{
+		var menuItem = new MenuItem(bundle.getString("remove"));
+		menuItem.setOnAction(event);
+		var contextMenu = new ContextMenu(menuItem);
+		button.setContextMenu(contextMenu);
 	}
 
 	private void setRecipientAction(Button rButton, Set<Recipient> rs, FlowPane r, boolean required)
@@ -147,13 +168,58 @@ public class MailEditorWindowController implements WindowController
 		var button = new Button(recipient.displayName());
 		button.getStyleClass().add(Styles.SMALL);
 		var menuItem = new MenuItem(I18nUtils.getBundle().getString("remove"), new FontIcon(MaterialDesignD.DELETE));
-		menuItem.setOnAction(event -> {
+		menuItem.setOnAction(_ -> {
 					set.remove(recipient);
 					flowPane.getChildren().remove(button);
 				}
 		);
 		button.setContextMenu(new ContextMenu(menuItem));
 		return button;
+	}
+
+	private void enableCcField(boolean enabled)
+	{
+		enableRecipientField(enabled, addCcButton, ccButton, cc, ccs);
+	}
+
+	private void enableBccField(boolean enabled)
+	{
+		enableRecipientField(enabled, addBccButton, bccButton, bcc, bccs);
+	}
+
+	private void enableRecipientField(boolean enabled, Button addButton, Button button, FlowPane flowPane, Set<Recipient> recipients)
+	{
+		UiUtils.setAbsent(addButton, enabled);
+		UiUtils.setPresent(button, enabled);
+		UiUtils.setPresent(flowPane, enabled);
+		if (!enabled)
+		{
+			flowPane.getChildren().clear();
+			recipients.clear();
+		}
+		refreshGrid();
+	}
+
+	private void refreshGrid()
+	{
+		var rowIndex = 1;
+
+		GridPane.setRowIndex(ccButton, rowIndex);
+		GridPane.setRowIndex(cc, rowIndex);
+		if (ccButton.isVisible())
+		{
+			rowIndex++;
+		}
+
+		GridPane.setRowIndex(bccButton, rowIndex);
+		GridPane.setRowIndex(bcc, rowIndex);
+		if (bccButton.isVisible())
+		{
+			rowIndex++;
+		}
+
+		GridPane.setRowIndex(subjectLabel, rowIndex);
+		GridPane.setRowIndex(subject, rowIndex);
 	}
 
 	@Override

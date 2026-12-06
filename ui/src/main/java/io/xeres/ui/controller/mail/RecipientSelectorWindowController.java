@@ -35,8 +35,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.SelectionMode;
 import net.rgielen.fxweaver.core.FxmlView;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -47,8 +45,6 @@ import java.util.function.Consumer;
 @FxmlView(value = "/view/mail/recipient_selector.fxml")
 public class RecipientSelectorWindowController implements WindowController
 {
-	private static final Logger log = LoggerFactory.getLogger(RecipientSelectorWindowController.class);
-
 	@FXML
 	private Button okButton;
 
@@ -92,7 +88,9 @@ public class RecipientSelectorWindowController implements WindowController
 		profileClient.findAllAccepted(true).collectList()
 				.doOnSuccess(profiles -> Platform.runLater(() -> {
 					assert profiles != null;
-					profiles.forEach(profile -> profile.getLocations().forEach(location -> recipients.add(new Recipient(profile.getName() + "@" + location.getName(), location.getLocationIdentifier()))));
+					profiles.forEach(profile -> profile.getLocations()
+							.stream().filter(location -> !location.isOwn())
+							.forEach(location -> recipients.add(new Recipient(profile.getName() + "@" + location.getName(), location.getLocationIdentifier()))));
 				}))
 				.doOnError(UiUtils::webAlertError)
 				.doFinally(_ -> Platform.runLater(() -> recipientsListView.setPlaceholder(new Label(bundle.getString("no-entries")))))

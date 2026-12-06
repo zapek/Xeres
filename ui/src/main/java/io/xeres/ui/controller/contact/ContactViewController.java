@@ -1423,11 +1423,11 @@ public class ContactViewController implements Controller, SmartLifecycle
 		xContextMenu.setOnShowing((contextMenu, location) -> {
 			contextMenu.getItems().stream()
 					.filter(menuItem -> CHAT_MENU_ID.equals(menuItem.getId()) || MAIL_MENU_ID.equals(menuItem.getId()))
-					.forEach(menuItem -> menuItem.setDisable(location == null || location.getId() == OWN_LOCATION_ID));
+					.forEach(menuItem -> menuItem.setDisable(location == null || location.isOwn()));
 
 			contextMenu.getItems().stream()
 					.filter(menuItem -> CONNECT_MENU_ID.equals(menuItem.getId()))
-					.findFirst().ifPresent(menuItem -> menuItem.setDisable(location == null || location.getId() == OWN_LOCATION_ID || location.isConnected()));
+					.findFirst().ifPresent(menuItem -> menuItem.setDisable(location == null || location.isOwn() || location.isConnected()));
 
 			return location != null;
 		});

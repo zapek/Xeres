@@ -29,6 +29,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import static io.xeres.common.dto.location.LocationConstants.OWN_LOCATION_ID;
+
 public class Location
 {
 	private long id;
@@ -143,5 +145,10 @@ public class Location
 	public boolean hasVersion()
 	{
 		return StringUtils.isNotBlank(version);
+	}
+
+	public boolean isOwn()
+	{
+		return id == OWN_LOCATION_ID;
 	}
 }

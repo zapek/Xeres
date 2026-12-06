@@ -21,6 +21,7 @@ package io.xeres.ui.controller.mail;
 
 import io.xeres.common.mail.MailType;
 import io.xeres.common.rest.notification.mail.AddMailMessages;
+import io.xeres.common.rest.notification.mail.MoveMailMessages;
 import io.xeres.common.rest.notification.mail.RemoveMailMessages;
 import io.xeres.common.rest.notification.mail.SetMailMessageReadState;
 import io.xeres.ui.client.GeneralClient;
@@ -73,6 +74,15 @@ import static javafx.scene.control.TreeTableColumn.SortType.DESCENDING;
 public class MailViewController implements Controller, OnDemandLoaderAction<MailFolder>, SmartLifecycle
 {
 	private static final Logger log = LoggerFactory.getLogger(MailViewController.class);
+
+	private static final String REPLY_MENU_ID = "reply";
+	private static final String REPLY_ALL_MENU_ID = "replyAll";
+	private static final String FORWARD_MENU_ID = "forward";
+	private static final String MARK_UNREAD_MENU_ID = "markUnread";
+	private static final String MARK_READ_MENU_ID = "markRead";
+	private static final String DELETE_MENU_ID = "delete";
+	private static final String TRASH_MENU_ID = "trash";
+
 	private final MarkdownService markdownService;
 
 	private boolean running;
@@ -238,33 +248,60 @@ public class MailViewController implements Controller, OnDemandLoaderAction<Mail
 
 	private void createMailMessageTableViewContextMenu()
 	{
-		var replyItem = new MenuItem(bundle.getString("mail.view.reply"));
-		replyItem.setGraphic(new FontIcon(MaterialDesignR.REPLY));
+		var replyItem = new MenuItem(bundle.getString("mail.view.reply"), new FontIcon(MaterialDesignR.REPLY));
+		replyItem.setId(REPLY_MENU_ID);
 		replyItem.setOnAction(_ -> createNewMail(ReplyMode.SENDER));
 
-		var replyAllItem = new MenuItem(bundle.getString("mail.view.reply-all"));
-		replyAllItem.setGraphic(new FontIcon(MaterialDesignR.REPLY_ALL));
+		var replyAllItem = new MenuItem(bundle.getString("mail.view.reply-all"), new FontIcon(MaterialDesignR.REPLY_ALL));
+		replyAllItem.setId(REPLY_ALL_MENU_ID);
 		replyAllItem.setOnAction(_ -> createNewMail(ReplyMode.ALL));
 
-		var forwardItem = new MenuItem(bundle.getString("mail.view.forward"));
-		forwardItem.setGraphic(new FontIcon(MaterialDesignF.FORWARD));
+		var forwardItem = new MenuItem(bundle.getString("mail.view.forward"), new FontIcon(MaterialDesignF.FORWARD));
+		forwardItem.setId(FORWARD_MENU_ID);
 		forwardItem.setOnAction(_ -> createNewMail(ReplyMode.FORWARD));
 
-		var markUnreadItem = new MenuItem(bundle.getString("mark-unread"));
-		markUnreadItem.setGraphic(new FontIcon(MaterialDesignE.EMAIL_MARK_AS_UNREAD));
-		markUnreadItem.setOnAction(_ -> markAsUnread());
+		var markUnreadItem = new MenuItem(bundle.getString("mark-unread"), new FontIcon(MaterialDesignE.EMAIL_MARK_AS_UNREAD));
+		markUnreadItem.setId(MARK_UNREAD_MENU_ID);
+		markUnreadItem.setOnAction(_ -> markMessage(false));
 
-		var deleteItem = new MenuItem(bundle.getString("delete"));
-		deleteItem.setGraphic(new FontIcon(MaterialDesignE.EMAIL_REMOVE));
+		var markReadItem = new MenuItem(bundle.getString("mark-read"), new FontIcon(MaterialDesignE.EMAIL));
+		markReadItem.setId(MARK_READ_MENU_ID);
+		markReadItem.setOnAction(_ -> markMessage(true));
+
+		var trashItem = new MenuItem(bundle.getString("mail.action.trash"), new FontIcon(MaterialDesignT.TRASH_CAN));
+		trashItem.setId(TRASH_MENU_ID);
+		trashItem.setOnAction(_ -> moveToTrash());
+
+		var deleteItem = new MenuItem(bundle.getString("delete"), new FontIcon(MaterialDesignE.EMAIL_REMOVE));
+		deleteItem.setId(DELETE_MENU_ID);
 		deleteItem.setOnAction(_ -> delete());
 
-		var xContextMenu = new XContextMenu<TreeItem<MailMessage>>(replyItem, replyAllItem, forwardItem, new SeparatorMenuItem(), markUnreadItem, deleteItem);
-		xContextMenu.setOnShowing((contextMenu, treeItem) -> {
+		var xContextMenu = new XContextMenu<TreeItem<MailMessage>>(replyItem, replyAllItem, forwardItem, new SeparatorMenuItem(), markUnreadItem, markReadItem, trashItem, deleteItem);
+		xContextMenu.setOnShowing((cm, treeItem) -> {
 			if (treeItem == null)
 			{
 				return false;
 			}
-			// XXX: add conditions?
+			cm.getItems().stream()
+					.filter(menuItem -> REPLY_MENU_ID.equals(menuItem.getId()) || REPLY_ALL_MENU_ID.equals(menuItem.getId()))
+					.forEach(menuItem -> menuItem.setVisible(treeItem.getValue().getType() == INBOX));
+
+			cm.getItems().stream()
+					.filter(menuItem -> DELETE_MENU_ID.equals(menuItem.getId()))
+					.findFirst().ifPresent(menuItem -> menuItem.setVisible(treeItem.getValue().getType() == TRASH));
+
+			cm.getItems().stream()
+					.filter(menuItem -> TRASH_MENU_ID.equals(menuItem.getId()))
+					.findFirst().ifPresent(menuItem -> menuItem.setVisible(treeItem.getValue().getType() != TRASH));
+
+			cm.getItems().stream()
+					.filter(menuItem -> MARK_READ_MENU_ID.equals(menuItem.getId()))
+					.findFirst().ifPresent(menuItem -> menuItem.setVisible(!treeItem.getValue().isRead()));
+
+			cm.getItems().stream()
+					.filter(menuItem -> MARK_UNREAD_MENU_ID.equals(menuItem.getId()))
+					.findFirst().ifPresent(menuItem -> menuItem.setVisible(treeItem.getValue().isRead()));
+
 			return true;
 		});
 		xContextMenu.addToNode(mailMessagesTreeTableView);
@@ -382,21 +419,32 @@ public class MailViewController implements Controller, OnDemandLoaderAction<Mail
 
 		if (selectedMailMessage != null)
 		{
-			replyToId = replyMode != ReplyMode.NONE ? selectedMailMessage.getId() : 0L;
+			replyToId = replyMode == ReplyMode.NONE ? 0L : selectedMailMessage.getId();
 		}
 
 		var mailRequest = new CreateMailRequest(replyToId, replyMode);
 		windowManager.openMailEditor(mailRequest);
 	}
 
-	private void markAsUnread()
+	private void markMessage(boolean read)
 	{
 		if (selectedMailMessage == null) // Should not happen
 		{
 			return;
 		}
 
-		mailClient.setMailMessageReadState(selectedMailMessage.getId(), false)
+		mailClient.setMailMessageReadState(selectedMailMessage.getId(), read)
+				.subscribe();
+	}
+
+	private void moveToTrash()
+	{
+		if (selectedMailMessage == null) // Should not happen
+		{
+			return;
+		}
+
+		mailClient.moveMailMessage(selectedMailMessage.getId(), selectedMailMessage.getType(), TRASH)
 				.subscribe();
 	}
 
@@ -407,7 +455,8 @@ public class MailViewController implements Controller, OnDemandLoaderAction<Mail
 			return;
 		}
 
-		// XXX: add a delete and/or move to trash to mailClient?
+		mailClient.deleteMailMessage(selectedMailMessage.getId())
+				.subscribe();
 	}
 
 	private void setupMailNotifications()
@@ -420,9 +469,14 @@ public class MailViewController implements Controller, OnDemandLoaderAction<Mail
 						case AddMailMessages action -> addMailMessages(action.mailMessages().stream()
 								.map(MailMapper::fromDTO)
 								.toList());
-						case RemoveMailMessages action ->
-						{
-						}
+						case RemoveMailMessages action -> removeMailMessages(action.mailMessages().stream()
+								.map(MailMapper::fromDTO)
+								.toList());
+						case MoveMailMessages action -> moveMailMessages(action.mailMessages().stream()
+										.map(MailMapper::fromDTO)
+										.toList(),
+								action.from(),
+								action.to());
 						case SetMailMessageReadState action -> setMessageReadState(action.mailType(), action.messageId(), action.read());
 						case null -> throw new IllegalArgumentException("Mail notifications have not been set");
 					}
@@ -440,6 +494,27 @@ public class MailViewController implements Controller, OnDemandLoaderAction<Mail
 			// XXX
 		}
 		// XXX: unread count, etc...
+		refreshMessageList();
+	}
+
+	private void moveMailMessages(List<MailMessage> mailMessages, MailType from, MailType to)
+	{
+		for (MailMessage mailMessage : mailMessages)
+		{
+			var fromMessage = mailMessage.clone();
+			fromMessage.setType(from);
+			onDemandLoader.removeMessage(fromMessage);
+			onDemandLoader.insertMessage(mailMessage);
+		}
+		refreshMessageList();
+	}
+
+	private void removeMailMessages(List<MailMessage> mailMessages)
+	{
+		for (MailMessage mailMessage : mailMessages)
+		{
+			onDemandLoader.removeMessage(mailMessage);
+		}
 		refreshMessageList();
 	}
 

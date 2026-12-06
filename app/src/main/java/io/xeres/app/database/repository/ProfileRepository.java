@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2019-2023 by David Gerber - https://zapek.com
+ * Copyright (c) 2019-2026 by David Gerber - https://zapek.com
  *
  * This file is part of Xeres.
  *
@@ -52,6 +52,8 @@ public interface ProfileRepository extends JpaRepository<Profile, Long>
 
 	@Query("SELECT p FROM Profile p, IN(p.locations) l WHERE p.accepted = true AND p.pgpPublicKeyData is not null AND l.discoverable = true")
 	List<Profile> getAllDiscoverableProfiles();
+
+	List<Profile> getAllByAcceptedIsTrue();
 
 	@Query("SELECT p FROM Profile p WHERE p.pgpIdentifier IN (:ids) AND p.pgpPublicKeyData is not null")
 	List<Profile> findAllCompleteByPgpIdentifiers(@Param("ids") Iterable<Long> ids);

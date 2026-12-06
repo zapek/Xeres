@@ -154,6 +154,19 @@ public class ProfileClient
 				.map(ProfileMapper::fromDeepDTO);
 	}
 
+	public Flux<Profile> findAllAccepted(boolean withLocations)
+	{
+		return webClient.get()
+				.uri(uriBuilder -> uriBuilder
+						.path("")
+						.queryParam("acceptedOnly", true)
+						.queryParam("withLocations", withLocations)
+						.build())
+				.retrieve()
+				.bodyToFlux(ProfileDTO.class)
+				.map(ProfileMapper::fromDeepDTO);
+	}
+
 	public Mono<Void> setTrust(long id, Trust trust)
 	{
 		return webClient.put()

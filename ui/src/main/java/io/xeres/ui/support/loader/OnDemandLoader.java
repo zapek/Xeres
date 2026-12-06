@@ -130,6 +130,16 @@ public class OnDemandLoader<G extends GxsGroup, M extends GxsMessage>
 		return messageContainer.insert(message);
 	}
 
+	public boolean removeMessage(M message)
+	{
+		if (!isSelectedGroup(message.getGxsId()))
+		{
+			return false;
+		}
+
+		return messageContainer.remove(message);
+	}
+
 	/// Sets the read status of a message.
 	/// @param messageId the message id
 	/// @param read true if read

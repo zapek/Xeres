@@ -146,6 +146,14 @@ public class ChangePasswordWindowController implements WindowController
 		});
 	}
 
+	@Override
+	public void onHidden()
+	{
+		oldPassword.clear();
+		password.clear();
+		passwordConfirm.clear();
+	}
+
 	private void checkPassword()
 	{
 		checkChangeButton();

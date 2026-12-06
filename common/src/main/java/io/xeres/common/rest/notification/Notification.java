@@ -44,6 +44,7 @@ import io.xeres.common.rest.notification.forum.AddOrUpdateForumMessages;
 import io.xeres.common.rest.notification.forum.SetForumGroupMessagesReadState;
 import io.xeres.common.rest.notification.forum.SetForumMessageReadState;
 import io.xeres.common.rest.notification.mail.AddMailMessages;
+import io.xeres.common.rest.notification.mail.MoveMailMessages;
 import io.xeres.common.rest.notification.mail.RemoveMailMessages;
 import io.xeres.common.rest.notification.mail.SetMailMessageReadState;
 import io.xeres.common.rest.notification.status.StatusNotification;
@@ -91,6 +92,7 @@ import io.xeres.common.rest.notification.status.StatusNotification;
 		@Type(value = AddMailMessages.class, name = "add_mail_messages"),
 		@Type(value = RemoveMailMessages.class, name = "remove_mail_messages"),
 		@Type(value = SetMailMessageReadState.class, name = "set_mail_message_read_state"),
+		@Type(value = MoveMailMessages.class, name = "move_mail_messages")
 })
 public interface Notification extends SynchronousEvent
 {

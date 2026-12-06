@@ -363,6 +363,11 @@ public class ProfileService
 		return profileRepository.findAll();
 	}
 
+	public List<Profile> getAllAcceptedProfiles()
+	{
+		return profileRepository.getAllByAcceptedIsTrue();
+	}
+
 	public List<Profile> getAllDiscoverableProfiles()
 	{
 		return profileRepository.getAllDiscoverableProfiles();

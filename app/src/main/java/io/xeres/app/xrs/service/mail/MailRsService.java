@@ -165,7 +165,7 @@ public class MailRsService extends RsService
 				null,
 				item.getAttachments()
 		);
-		uiBridgeService.showTrayNotification(MAIL, MessageFormat.format(I18nUtils.getBundle().getString("notification.mail"), sender.getLocation().getProfile(), item.getSubject()));
+		uiBridgeService.showTrayNotification(MAIL, MessageFormat.format(I18nUtils.getBundle().getString("notification.mail"), sender.getLocation().getProfile().getName(), item.getSubject()));
 	}
 
 	private void handlePartialMail(PeerConnection sender, MailItem item)

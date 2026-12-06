@@ -35,12 +35,11 @@ import javafx.scene.control.TextField;
 
 import java.util.ResourceBundle;
 
+import static io.xeres.ui.support.util.MessageUtils.REPLY_RE_PREFIX;
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
 public class ForumEditorWindowController implements WindowController
 {
-	private static final String REPLY_RE_PREFIX = "Re: ";
-
 	@FXML
 	private TextField forumName;
 

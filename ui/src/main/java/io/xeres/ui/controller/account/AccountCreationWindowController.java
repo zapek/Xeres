@@ -271,6 +271,13 @@ public class AccountCreationWindowController implements WindowController
 		getWindow(createButton).removeEventHandler(KeyEvent.KEY_PRESSED, keyEventHandler);
 	}
 
+	@Override
+	public void onHidden()
+	{
+		password.clear();
+		passwordConfirm.clear();
+	}
+
 	/// Try to make the hostname better by removing the domain part, if present.
 	/// For example, bar.foo.baz -> bar
 	///

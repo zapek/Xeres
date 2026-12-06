@@ -25,6 +25,8 @@ import io.xeres.app.service.notification.NotificationService;
 import io.xeres.app.service.unhtml.UnHtmlService;
 import io.xeres.common.mail.MailType;
 import io.xeres.common.rest.notification.mail.AddMailMessages;
+import io.xeres.common.rest.notification.mail.MoveMailMessages;
+import io.xeres.common.rest.notification.mail.RemoveMailMessages;
 import io.xeres.common.rest.notification.mail.SetMailMessageReadState;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -63,7 +65,11 @@ public class MailNotificationService extends NotificationService
 
 	public void removeMailMessages(List<MailMessage> messages)
 	{
-		// XXX
+		// Send directly because the entity is deleted already
+		sendNotification(new RemoveMailMessages(toMailMessageDTOs(unHtmlService, messages,
+				mailMessageService.getLocationsMapFromMessages(messages),
+				mailMessageService.getIdentitiesMapFromMessages(messages),
+				false)));
 	}
 
 	public void setMessageReadState(MailType mailType, long messageId, boolean read)
@@ -73,6 +79,21 @@ public class MailNotificationService extends NotificationService
 
 	@TransactionalEventListener(fallbackExecution = true)
 	public void onMailMessageReadState(SetMailMessageReadState notification)
+	{
+		sendNotification(notification);
+	}
+
+	public void moveMailMessages(List<MailMessage> messages, MailType from, MailType to)
+	{
+		publish(new MoveMailMessages(toMailMessageDTOs(unHtmlService, messages,
+				mailMessageService.getLocationsMapFromMessages(messages),
+				mailMessageService.getIdentitiesMapFromMessages(messages),
+				false),
+				from, to));
+	}
+
+	@TransactionalEventListener(fallbackExecution = true)
+	public void onMoveMailMessages(MoveMailMessages notification)
 	{
 		sendNotification(notification);
 	}

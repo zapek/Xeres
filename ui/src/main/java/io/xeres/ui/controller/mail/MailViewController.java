@@ -53,8 +53,6 @@ import javafx.scene.text.TextFlow;
 import net.rgielen.fxweaver.core.FxmlView;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.materialdesign2.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 import reactor.core.Disposable;
@@ -73,8 +71,6 @@ import static javafx.scene.control.TreeTableColumn.SortType.DESCENDING;
 @FxmlView(value = "/view/mail/mail_view.fxml")
 public class MailViewController implements Controller, OnDemandLoaderAction<MailFolder>, SmartLifecycle
 {
-	private static final Logger log = LoggerFactory.getLogger(MailViewController.class);
-
 	private static final String REPLY_MENU_ID = "reply";
 	private static final String REPLY_ALL_MENU_ID = "replyAll";
 	private static final String FORWARD_MENU_ID = "forward";
@@ -422,7 +418,7 @@ public class MailViewController implements Controller, OnDemandLoaderAction<Mail
 			replyToId = replyMode == ReplyMode.NONE ? 0L : selectedMailMessage.getId();
 		}
 
-		var mailRequest = new CreateMailRequest(replyToId, replyMode);
+		var mailRequest = new CreateMailRequest(replyToId, null, replyMode);
 		windowManager.openMailEditor(mailRequest);
 	}
 

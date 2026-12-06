@@ -35,6 +35,8 @@ import io.xeres.common.rest.reputation.ReputationResponse;
 import io.xeres.common.util.OsUtils;
 import io.xeres.ui.client.*;
 import io.xeres.ui.controller.Controller;
+import io.xeres.ui.controller.mail.CreateMailRequest;
+import io.xeres.ui.controller.mail.ReplyMode;
 import io.xeres.ui.custom.DisclosedHyperlink;
 import io.xeres.ui.custom.ImageSelectorView;
 import io.xeres.ui.custom.asyncimage.AsyncImageView;
@@ -120,6 +122,7 @@ public class ContactViewController implements Controller, SmartLifecycle
 	private static final String SHOW_ALL_CONTACTS = "ShowAllContacts";
 
 	private static final String CHAT_MENU_ID = "chat";
+	private static final String MAIL_MENU_ID = "chat";
 	private static final String DISTANT_CHAT_MENU_ID = "distant-chat";
 	private static final String CONNECT_MENU_ID = "connect";
 	private static final String DELETE_MENU_ID = "delete";
@@ -1391,6 +1394,14 @@ public class ContactViewController implements Controller, SmartLifecycle
 			startChat(location.getLocationIdentifier());
 		});
 
+		var mailItem = new MenuItem(bundle.getString("contact-view.action.mail"));
+		mailItem.setId(MAIL_MENU_ID);
+		mailItem.setGraphic(new FontIcon(MaterialDesignM.MAIL));
+		mailItem.setOnAction(event -> {
+			var location = (Location) event.getSource();
+			startMail(location.getLocationIdentifier());
+		});
+
 		var connectItem = new MenuItem(bundle.getString("contact-view.action.connect"));
 		connectItem.setId(CONNECT_MENU_ID);
 		connectItem.setGraphic(new FontIcon(MaterialDesignC.CONNECTION));
@@ -1408,11 +1419,11 @@ public class ContactViewController implements Controller, SmartLifecycle
 			ClipboardUtils.copyTextToClipboard(location.getLocationIdentifier().asString());
 		});
 
-		var xContextMenu = new XContextMenu<Location>(chatItem, connectItem, copyLinkItem);
+		var xContextMenu = new XContextMenu<Location>(chatItem, mailItem, connectItem, copyLinkItem);
 		xContextMenu.setOnShowing((contextMenu, location) -> {
 			contextMenu.getItems().stream()
-					.filter(menuItem -> CHAT_MENU_ID.equals(menuItem.getId()))
-					.findFirst().ifPresent(menuItem -> menuItem.setDisable(location == null || location.getId() == OWN_LOCATION_ID));
+					.filter(menuItem -> CHAT_MENU_ID.equals(menuItem.getId()) || MAIL_MENU_ID.equals(menuItem.getId()))
+					.forEach(menuItem -> menuItem.setDisable(location == null || location.getId() == OWN_LOCATION_ID));
 
 			contextMenu.getItems().stream()
 					.filter(menuItem -> CONNECT_MENU_ID.equals(menuItem.getId()))
@@ -1482,6 +1493,11 @@ public class ContactViewController implements Controller, SmartLifecycle
 	private void startChat(LocationIdentifier locationIdentifier)
 	{
 		windowManager.openMessaging(locationIdentifier);
+	}
+
+	private void startMail(LocationIdentifier locationIdentifier)
+	{
+		windowManager.openMailEditor(new CreateMailRequest(0L, locationIdentifier, ReplyMode.NONE));
 	}
 
 	private void startDistantChat(Contact contact)

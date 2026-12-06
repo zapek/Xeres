@@ -19,11 +19,14 @@
 
 package io.xeres.ui.controller.mail;
 
-public record CreateMailRequest(long replyToId, ReplyMode replyMode)
+import io.xeres.common.id.Id;
+import io.xeres.common.id.Identifier;
+
+public record CreateMailRequest(long replyToId, Identifier toIdentifier, ReplyMode replyMode)
 {
 	@Override
 	public String toString()
 	{
-		return Long.toString(replyToId);
+		return replyToId + Id.toString(toIdentifier);
 	}
 }

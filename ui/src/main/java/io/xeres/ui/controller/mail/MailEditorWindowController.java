@@ -233,7 +233,13 @@ public class MailEditorWindowController implements WindowController
 
 		var createMailRequest = (CreateMailRequest) userData;
 
-		if (createMailRequest.replyMode() != ReplyMode.NONE)
+		if (createMailRequest.replyMode() == ReplyMode.NONE)
+		{
+			assert createMailRequest.toIdentifier() != null;
+
+			addRecipient(List.of(new Recipient(createMailRequest.toIdentifier().toString(), createMailRequest.toIdentifier())), tos, to);
+		}
+		else
 		{
 			assert createMailRequest.replyToId() != 0L;
 
@@ -268,9 +274,8 @@ public class MailEditorWindowController implements WindowController
 			addRecipient(List.of(new Recipient(mailMessage.getAuthorName(), mailMessage.getLocationFrom())), tos, to);
 			if (replyMode == ReplyMode.ALL)
 			{
-				// XXX: this won't work... we need to get the display name of each one!
-				//addRecipient(mailMessage.getLocationsTo().stream().map(locationIdentifier -> new Recipient("", locationIdentifier)).toList(), tos, to);
-				//addRecipient(mailMessage.getLocationsCc().stream().map(locationIdentifier -> new Recipient("", locationIdentifier)).toList(), ccs, cc);
+				addRecipient(mailMessage.getLocationsTo().stream().map(locationIdentifier -> new Recipient(locationIdentifier.asString(), locationIdentifier)).toList(), tos, to);
+				addRecipient(mailMessage.getLocationsCc().stream().map(locationIdentifier -> new Recipient(locationIdentifier.asString(), locationIdentifier)).toList(), ccs, cc);
 			}
 		}
 		editorView.setReply(mailMessage.getContent());

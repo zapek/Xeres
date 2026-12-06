@@ -19,7 +19,7 @@
 
 package io.xeres.ui.controller.mail;
 
-enum ReplyMode
+public enum ReplyMode
 {
 	NONE,
 	SENDER,

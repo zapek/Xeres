@@ -20,6 +20,7 @@
 package io.xeres.ui.controller.about;
 
 import io.xeres.ui.controller.WindowController;
+import io.xeres.ui.support.clipboard.ClipboardUtils;
 import io.xeres.ui.support.tooltip.TooltipUtils;
 import io.xeres.ui.support.uri.UriService;
 import io.xeres.ui.support.util.UiUtils;
@@ -63,6 +64,15 @@ public class AboutWindowController implements WindowController
 	private Label profile;
 
 	@FXML
+	private Button btcButton;
+
+	@FXML
+	private Button xmrButton;
+
+	@FXML
+	private Button gostButton;
+
+	@FXML
 	private ImageView logo;
 
 	private final BuildProperties buildProperties;
@@ -91,6 +101,9 @@ public class AboutWindowController implements WindowController
 			profile.setText(bundle.getString("about.profiles") + " " + String.join(", ", environment.getActiveProfiles()));
 		}
 		license.setText(UiUtils.getResourceFileAsString(AboutWindowController.class.getResourceAsStream("/LICENSE")));
+		copyToClipboard(btcButton);
+		copyToClipboard(xmrButton);
+		copyToClipboard(gostButton);
 
 		closeWindow.setOnAction(UiUtils::closeWindow);
 		UiUtils.linkify(infoPane, uriService);
@@ -101,5 +114,13 @@ public class AboutWindowController implements WindowController
 		});
 
 		Platform.runLater(() -> closeWindow.requestFocus());
+	}
+
+	private void copyToClipboard(Button button)
+	{
+		button.setOnAction(_ -> {
+			ClipboardUtils.copyTextToClipboard((String) button.getUserData());
+			TooltipUtils.toast(button, bundle.getString("about.donate.copied"));
+		});
 	}
 }

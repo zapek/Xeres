@@ -34,6 +34,7 @@ import javafx.scene.control.Alert.AlertType;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import org.apache.commons.lang3.StringUtils;
+import org.jspecify.annotations.Nullable;
 import org.kordamp.ikonli.javafx.FontIcon;
 import org.kordamp.ikonli.materialdesign2.MaterialDesignC;
 
@@ -113,7 +114,12 @@ public final class Requester
 		return askTemporarily(message, null);
 	}
 
-	public static boolean askTemporarily(String message, Consumer<Boolean> action)
+	/// Shows an alert with a yes/no button, and a checkbox to perform an action.
+	///
+	/// @param message the message to display
+	/// @param action  the action to perform, if null, then no checkbox is shown
+	/// @return true if 'yes' was pressed, false if 'no' was pressed
+	public static boolean askTemporarily(String message, @Nullable Consumer<Boolean> action)
 	{
 		var alert = buildAlert(AlertType.CONFIRMATION, null, message, null, action);
 		alert.getButtonTypes().clear();

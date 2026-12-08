@@ -26,6 +26,7 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
+<?import org.kordamp.ikonli.javafx.*?>
 <VBox minWidth="320.0" minHeight="260.0" prefWidth="700.0" prefHeight="480.0" alignment="CENTER" styleClass="base-spacing" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="io.xeres.ui.controller.about.AboutWindowController">
     <HBox VBox.vgrow="NEVER">
         <ImageView fx:id="logo" fitHeight="78.0" fitWidth="71.0" pickOnBounds="true" preserveRatio="true">
@@ -103,6 +104,37 @@
                     <DisclosedHyperlink text="Alicia Sykes" uri="https://github.com/lissy93"/>
                     <Text text="&#10;for the extensive privacy review and suggestions for improvements&#10;&#10;"/>
                     <Text text="jolavillette&#10;the major inspiration for the banning support in Xeres"/>
+                </TextFlow>
+            </ScrollPane>
+        </Tab>
+        <Tab text="%about.donate">
+            <ScrollPane fitToWidth="true">
+                <TextFlow>
+                    <padding>
+                        <Insets bottom="4.0" left="4.0" right="4.0" top="4.0"/>
+                    </padding>
+                    <Text text="%about.donate.intro"/>
+                    <Text text="&#10;&#10;"/>
+                    <FontIcon iconLiteral="mdi2g-github"/>
+                    <DisclosedHyperlink text=" GitHub Sponsors" uri="https://github.com/sponsors/zapek"/>
+                    <Text text="&#10;&#10;"/>
+                    <FontIcon iconLiteral="mdi2a-account-cash"/>
+                    <DisclosedHyperlink text=" PayPal" uri="https://www.paypal.me/zapek666"/>
+                    <Text text="&#10;&#10;"/>
+                    <FontIcon iconLiteral="mdi2c-coffee"/>
+                    <DisclosedHyperlink text=" Buy Me a Coffee" uri="https://www.buymeacoffee.com/zapek"/>
+                    <Text text="&#10;&#10;"/>
+                    <FontIcon iconLiteral="mdi2b-bitcoin"/>
+                    <Text text=" BTC: "/>
+                    <Button fx:id="btcButton" text="%copy" userData="bc1qn57zvp8s3h6renf805fan53kt7q4j963g7prvt" styleClass="small"/>
+                    <Text text="&#10;&#10;"/>
+                    <FontIcon iconLiteral="mdi2h-hand-coin"/>
+                    <Text text=" XMR: "/>
+                    <Button fx:id="xmrButton" text="%copy" userData="84czz4Vg44GaGmQF8Lst3uWEMyXLSahBffhrDd77jdVJEoKCtUJF96mGQ4XzcYrLG1JGaj2hr2sMoDoihQ52MT1jMBnucyu" styleClass="small"/>
+                    <Text text="&#10;&#10;"/>
+                    <FontIcon iconLiteral="mdi2h-hand-coin"/>
+                    <Text text=" GOST: "/>
+                    <Button fx:id="gostButton" text="%copy" userData="GM72AdtcAKLT8DGHSgDGeTA8Zsub23wL4K" styleClass="small"/>
                 </TextFlow>
             </ScrollPane>
         </Tab>

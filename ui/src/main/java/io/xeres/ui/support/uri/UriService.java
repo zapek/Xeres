@@ -31,6 +31,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.text.MessageFormat;
+import java.util.prefs.Preferences;
 
 import static io.xeres.ui.support.preference.PreferenceUtils.MISC;
 
@@ -60,15 +61,33 @@ public class UriService implements UriAction
 
 	public void showDocument(String uri)
 	{
-		var preferences = PreferenceUtils.getPreferences().node(MISC);
-		if (hostServices != null && StringUtils.isNotBlank(uri))
+		if (hostServices == null || StringUtils.isBlank(uri))
 		{
-			if (preferences.getBoolean(EXTERNAL_URL_NO_WARNING, false) ||
-					Requester.askTemporarily(MessageFormat.format(I18nUtils.getBundle().getString("requester.external-warning"), StringUtils.abbreviate(uri, 128)), checked -> preferences.putBoolean(EXTERNAL_URL_NO_WARNING, checked)))
+			return;
+		}
+
+		String message = MessageFormat.format(I18nUtils.getBundle().getString("requester.external-warning"), StringUtils.abbreviate(uri, 128));
+
+		Preferences preferences;
+		try
+		{
+			preferences = PreferenceUtils.getPreferences().node(MISC);
+		}
+		catch (IllegalStateException _)
+		{
+			// Can be called when the location is not set yet (clicking on an URL in the help file).
+			if (Requester.ask(message))
 			{
 				hostServices.showDocument(uri);
 			}
+			return;
+		}
 
+		if (preferences.getBoolean(EXTERNAL_URL_NO_WARNING, false) ||
+				Requester.askTemporarily(message, checked -> preferences.putBoolean(EXTERNAL_URL_NO_WARNING, checked)))
+		{
+			hostServices.showDocument(uri);
 		}
 	}
+
 }

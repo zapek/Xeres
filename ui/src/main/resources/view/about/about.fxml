@@ -138,7 +138,7 @@
                     </Button>
                     <Text text="&#10;"/>
                     <Region prefHeight="24" minHeight="24"/>
-                    <FontIcon iconLiteral="mdi2h-hand-coin"/>
+                    <FontIcon iconLiteral="mdi2a-alpha-m-circle"/>
                     <Text text=" XMR: "/>
                     <Text fx:id="xmrData" text="84czz4Vg44GaGmQF8Lst3uWEMyXLSahBffhrDd77jdVJEoKCtUJF96mGQ4XzcYrLG1JGaj2hr2sMoDoihQ52MT1jMBnucyu" styleClass="small, fixed-font"/>
                     <Button fx:id="xmrButton" styleClass="small, flat">

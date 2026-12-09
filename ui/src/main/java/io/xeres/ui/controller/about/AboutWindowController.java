@@ -23,15 +23,18 @@ import io.xeres.ui.controller.WindowController;
 import io.xeres.ui.support.clipboard.ClipboardUtils;
 import io.xeres.ui.support.tooltip.TooltipUtils;
 import io.xeres.ui.support.uri.UriService;
+import io.xeres.ui.support.util.TextFlowDragSelection;
 import io.xeres.ui.support.util.UiUtils;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TabPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
 import net.rgielen.fxweaver.core.FxmlView;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.core.env.Environment;
@@ -64,13 +67,28 @@ public class AboutWindowController implements WindowController
 	private Label profile;
 
 	@FXML
+	private ScrollPane donationPane;
+
+	@FXML
+	private TextFlow donationFlow;
+
+	@FXML
 	private Button btcButton;
+
+	@FXML
+	private Text btcData;
 
 	@FXML
 	private Button xmrButton;
 
 	@FXML
+	private Text xmrData;
+
+	@FXML
 	private Button gostButton;
+
+	@FXML
+	private Text gostData;
 
 	@FXML
 	private ImageView logo;
@@ -101,9 +119,9 @@ public class AboutWindowController implements WindowController
 			profile.setText(bundle.getString("about.profiles") + " " + String.join(", ", environment.getActiveProfiles()));
 		}
 		license.setText(UiUtils.getResourceFileAsString(AboutWindowController.class.getResourceAsStream("/LICENSE")));
-		copyToClipboard(btcButton);
-		copyToClipboard(xmrButton);
-		copyToClipboard(gostButton);
+		copyToClipboard(btcButton, btcData);
+		copyToClipboard(xmrButton, xmrData);
+		copyToClipboard(gostButton, gostData);
 
 		closeWindow.setOnAction(UiUtils::closeWindow);
 		UiUtils.linkify(infoPane, uriService);
@@ -113,13 +131,15 @@ public class AboutWindowController implements WindowController
 			TooltipUtils.install(logo, "Qrqvpngrq gb Lhyvn\u001F Nqevra\u001F Nyvan naq Kravn".chars().mapToObj(v -> (char) v).map(c -> (char) ((c < 'a') ? ((c - 'A' + 13) % 26) + 'A' : ((c - 'a' + 13) % 26) + 'a')).map(String::valueOf).collect(Collectors.joining()).replace("-", " "));
 		});
 
+		TextFlowDragSelection.enableSelection(donationFlow, donationPane);
+
 		Platform.runLater(() -> closeWindow.requestFocus());
 	}
 
-	private void copyToClipboard(Button button)
+	private void copyToClipboard(Button button, Text data)
 	{
 		button.setOnAction(_ -> {
-			ClipboardUtils.copyTextToClipboard((String) button.getUserData());
+			ClipboardUtils.copyTextToClipboard(data.getText());
 			TooltipUtils.toast(button, bundle.getString("about.donate.copied"));
 		});
 	}

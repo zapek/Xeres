@@ -108,33 +108,54 @@
             </ScrollPane>
         </Tab>
         <Tab text="%about.donate">
-            <ScrollPane fitToWidth="true">
-                <TextFlow>
+            <ScrollPane fx:id="donationPane" fitToWidth="true">
+                <TextFlow fx:id="donationFlow">
                     <padding>
                         <Insets bottom="4.0" left="4.0" right="4.0" top="4.0"/>
                     </padding>
                     <Text text="%about.donate.intro"/>
-                    <Text text="&#10;&#10;"/>
+                    <Text text="&#10;"/>
+                    <Region prefHeight="32" minHeight="32"/>
                     <FontIcon iconLiteral="mdi2g-github"/>
                     <DisclosedHyperlink text=" GitHub Sponsors" uri="https://github.com/sponsors/zapek"/>
-                    <Text text="&#10;&#10;"/>
+                    <Text text="&#10;"/>
+                    <Region prefHeight="32" minHeight="32"/>
                     <FontIcon iconLiteral="mdi2a-account-cash"/>
                     <DisclosedHyperlink text=" PayPal" uri="https://www.paypal.me/zapek666"/>
-                    <Text text="&#10;&#10;"/>
+                    <Text text="&#10;"/>
+                    <Region prefHeight="32" minHeight="32"/>
                     <FontIcon iconLiteral="mdi2c-coffee"/>
                     <DisclosedHyperlink text=" Buy Me a Coffee" uri="https://www.buymeacoffee.com/zapek"/>
-                    <Text text="&#10;&#10;"/>
+                    <Text text="&#10;"/>
+                    <Region prefHeight="32" minHeight="32"/>
                     <FontIcon iconLiteral="mdi2b-bitcoin"/>
                     <Text text=" BTC: "/>
-                    <Button fx:id="btcButton" text="%copy" userData="bc1qn57zvp8s3h6renf805fan53kt7q4j963g7prvt" styleClass="small"/>
-                    <Text text="&#10;&#10;"/>
+                    <Text fx:id="btcData" text="bc1qn57zvp8s3h6renf805fan53kt7q4j963g7prvt" styleClass="small, fixed-font"/>
+                    <Button fx:id="btcButton" styleClass="small, flat">
+                        <graphic>
+                            <FontIcon iconLiteral="mdi2c-content-copy"/>
+                        </graphic>
+                    </Button>
+                    <Text text="&#10;"/>
+                    <Region prefHeight="24" minHeight="24"/>
                     <FontIcon iconLiteral="mdi2h-hand-coin"/>
                     <Text text=" XMR: "/>
-                    <Button fx:id="xmrButton" text="%copy" userData="84czz4Vg44GaGmQF8Lst3uWEMyXLSahBffhrDd77jdVJEoKCtUJF96mGQ4XzcYrLG1JGaj2hr2sMoDoihQ52MT1jMBnucyu" styleClass="small"/>
-                    <Text text="&#10;&#10;"/>
-                    <FontIcon iconLiteral="mdi2h-hand-coin"/>
+                    <Text fx:id="xmrData" text="84czz4Vg44GaGmQF8Lst3uWEMyXLSahBffhrDd77jdVJEoKCtUJF96mGQ4XzcYrLG1JGaj2hr2sMoDoihQ52MT1jMBnucyu" styleClass="small, fixed-font"/>
+                    <Button fx:id="xmrButton" styleClass="small, flat">
+                        <graphic>
+                            <FontIcon iconLiteral="mdi2c-content-copy"/>
+                        </graphic>
+                    </Button>
+                    <Text text="&#10;"/>
+                    <Region prefHeight="24" minHeight="24"/>
+                    <FontIcon iconLiteral="mdi2h-hammer-sickle"/>
                     <Text text=" GOST: "/>
-                    <Button fx:id="gostButton" text="%copy" userData="GM72AdtcAKLT8DGHSgDGeTA8Zsub23wL4K" styleClass="small"/>
+                    <Text fx:id="gostData" text="GM72AdtcAKLT8DGHSgDGeTA8Zsub23wL4K" styleClass="small, fixed-font"/>
+                    <Button fx:id="gostButton" styleClass="small, flat">
+                        <graphic>
+                            <FontIcon iconLiteral="mdi2c-content-copy"/>
+                        </graphic>
+                    </Button>
                 </TextFlow>
             </ScrollPane>
         </Tab>

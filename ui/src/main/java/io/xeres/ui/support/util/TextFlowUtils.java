@@ -19,7 +19,9 @@
 
 package io.xeres.ui.support.util;
 
+import atlantafx.base.controls.Spacer;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
@@ -126,6 +128,8 @@ public final class TextFlowUtils
 			case Hyperlink ignored -> 1;
 			case ImageView ignored -> 1;
 			case Separator ignored -> 1;
+			case Spacer ignored -> 1;
+			case Button ignored -> 1;
 			case Path ignored -> 0; // We don't account for that one because it's for marking selected text, and it's always at the end
 			default -> throw new IllegalStateException("Unhandled node: " + node);
 		};

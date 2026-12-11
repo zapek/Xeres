@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2024-2025 by David Gerber - https://zapek.com
+ * Copyright (c) 2024-2026 by David Gerber - https://zapek.com
  *
  * This file is part of Xeres.
  *
@@ -176,7 +176,7 @@ public class SoundSettings
 		downloadEnabled = node.getBoolean(ENABLE_DOWNLOAD, false);
 		ringingEnabled = node.getBoolean(ENABLE_RINGING, true); // Important enough to be enabled by default
 
-		var prefixPath = SystemUtils.IS_OS_LINUX ? "/opt/xeres/lib/" : "";
+		var prefixPath = SystemUtils.IS_OS_LINUX ? "/opt/xeres/lib/app/" : "";
 
 		messageFile = node.get(MESSAGE_FILE, prefixPath + "sounds/message-notification-190034.mp3");
 		highlightFile = node.get(HIGHLIGHT_FILE, prefixPath + "sounds/notification-4-126507.mp3");

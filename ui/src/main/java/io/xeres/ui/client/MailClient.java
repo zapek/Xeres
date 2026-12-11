@@ -106,7 +106,7 @@ public class MailClient implements GxsGroupClient<MailFolder>, GxsMessageClient<
 						.queryParam("page", page)
 						.queryParam("size", size)
 						.queryParam("sort", "published,desc")
-						.build(MailType.fromGroupId(groupId)))
+						.build(MailType.fromGroupId(groupId).name()))
 				.retrieve()
 				.bodyToMono(new ParameterizedTypeReference<PaginatedResponse<MailMessageDTO>>()
 				{
@@ -123,7 +123,7 @@ public class MailClient implements GxsGroupClient<MailFolder>, GxsMessageClient<
 						.queryParam(PARAMETER_LAST_INSTANT, lastInstant)
 						.queryParam(PARAMETER_LAST_ID, lastId)
 						.queryParam(PARAMETER_SIZE, size)
-						.build(MailType.fromGroupId(groupId)))
+						.build(MailType.fromGroupId(groupId).name()))
 				.retrieve()
 				.bodyToMono(new ParameterizedTypeReference<WindowedResponse<MailMessageDTO>>()
 				{

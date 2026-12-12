@@ -149,7 +149,7 @@ jobs:
     runs-on: ${{ matrix.ubuntu-version }}
     strategy:
       matrix:
-        ubuntu-version: [ ubuntu-22.04, ubuntu-22.04-arm, ubuntu-24.04, ubuntu-24.04-arm ]
+        ubuntu-version: [ ubuntu-22.04, ubuntu-22.04-arm, ubuntu-24.04, ubuntu-24.04-arm, ubuntu-26.04, ubuntu-26.04-arm ]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -207,41 +207,52 @@ jobs:
              build-ubuntu-installer-deb,
              build-macos-installer ]
     steps:
-      - name: Download windows installer
+      - name: Download windows installers
         uses: actions/download-artifact@v8
         with:
-          name: windows-installer-msi
+          pattern: windows-installer-*
+          merge-multiple: true
 
-      - name: Download windows portable installer
+      - name: Download ubuntu installers
         uses: actions/download-artifact@v8
         with:
-          name: windows-installer-portable
+          pattern: ubuntu-installer-deb-*
+          merge-multiple: true
 
-      - name: Download ubuntu-22.04 installer
+      - name: Download macos installers
         uses: actions/download-artifact@v8
         with:
-          name: ubuntu-installer-deb-ubuntu-22.04
+          pattern: macos-installer-*
+          merge-multiple: true
 
-      - name: Download ubuntu-24.04 installer
-        uses: actions/download-artifact@v8
-        with:
-          name: ubuntu-installer-deb-ubuntu-24.04
+      # The pattern based downloads don't fail when nothing matches, so make sure
+      # every platform actually delivered something before publishing a release.
+      - name: Verify installers
+        run: |
+          missing=0
 
-      - name: Download ubuntu-22.04-arm installer
-        uses: actions/download-artifact@v8
-        with:
-          name: ubuntu-installer-deb-ubuntu-22.04-arm
+          check() {
+            pattern="$1"
+            label="$2"
+            count=$(find . -maxdepth 1 -type f -name "$pattern" | wc -l)
+            if [ "$count" -eq 0 ]; then
+              echo "::error::No $label installer found (pattern: $pattern)"
+              missing=1
+            else
+              printf '%-18s %s file(s)\n' "$label:" "$count"
+            fi
+          }
 
-      - name: Download ubuntu-24.04-arm installer
-        uses: actions/download-artifact@v8
-        with:
-          name: ubuntu-installer-deb-ubuntu-24.04-arm
+          check '*.msi' 'windows msi'
+          check '*.zip' 'windows portable'
+          check '*.dmg' 'macos'
+          check '*.deb' 'ubuntu'
 
-      # ARM
-      - name: Download macos-26 installer
-        uses: actions/download-artifact@v8
-        with:
-          name: macos-installer-macos-26
+          echo
+          echo 'Downloaded files:'
+          ls -1
+
+          exit $missing
 
       - name: Generate checksum
         uses: jmgilman/actions-generate-checksum@v1

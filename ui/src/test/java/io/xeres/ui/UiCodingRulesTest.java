@@ -19,11 +19,21 @@
 
 package io.xeres.ui;
 
+import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 import io.xeres.ui.controller.WindowController;
+
+import java.io.IOException;
+import java.lang.classfile.*;
+import java.lang.classfile.instruction.FieldInstruction;
+import java.lang.classfile.instruction.InvokeInstruction;
+import java.lang.classfile.instruction.LineNumber;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -68,4 +78,99 @@ class UiCodingRulesTest
 	private final ArchRule windowNaming = classes()
 			.that().implement(WindowController.class)
 			.should().haveSimpleNameEndingWith("WindowController");
+
+	/// Always clone() the WebClientBuilder, otherwise the configuration will be inherited by the others and produce
+	/// really nasty bugs.
+	@ArchTest
+	private final ArchRule webClientBuilderShouldBeCloned = classes()
+			.should(new ArchCondition<>("only use a WebClient.Builder field after clone()ing it")
+			{
+				@Override
+				public void check(JavaClass javaClass, ConditionEvents events)
+				{
+					javaClass.getSource().ifPresent(source ->
+					{
+						ClassModel classModel;
+						try (var inputStream = source.getUri().toURL().openStream())
+						{
+							classModel = ClassFile.of().parse(inputStream.readAllBytes());
+						}
+						catch (IOException e)
+						{
+							events.add(SimpleConditionEvent.violated(javaClass,
+									"Could not read " + source.getUri() + ": " + e.getMessage()));
+							return;
+						}
+
+						classModel.methods().forEach(method -> method.code().ifPresent(code ->
+								checkWebClientBuilderUsage(javaClass, method.methodName().stringValue(), code, events)));
+					});
+				}
+			})
+			.because("mutating the shared WebClient.Builder prototype leaks configuration between clients");
+
+	private static final String WEB_CLIENT_BUILDER = "org/springframework/web/reactive/function/client/WebClient$Builder";
+	private static final String WEB_CLIENT_BUILDER_DESCRIPTOR = "L" + WEB_CLIENT_BUILDER + ";";
+
+	private static void checkWebClientBuilderUsage(JavaClass javaClass, String methodName, CodeModel code, ConditionEvents events)
+	{
+		var pendingBuilderField = false;
+		var builderFieldLine = -1;
+		var line = -1;
+
+		for (var element : code)
+		{
+			if (element instanceof LineNumber lineNumber)
+			{
+				line = lineNumber.line();
+				continue;
+			}
+			if (!(element instanceof Instruction instruction))
+			{
+				continue;
+			}
+
+			if (pendingBuilderField)
+			{
+				var opcode = instruction.opcode();
+				if (opcode.kind() == Opcode.Kind.STORE
+						|| opcode.kind() == Opcode.Kind.RETURN
+						|| opcode.kind() == Opcode.Kind.THROW_EXCEPTION
+						|| opcode.kind() == Opcode.Kind.BRANCH
+						|| opcode == Opcode.POP
+						|| opcode == Opcode.POP2)
+				{
+					// The builder reference was stored, discarded or the flow branched: we can't follow it anymore.
+					pendingBuilderField = false;
+				}
+				else if (instruction instanceof InvokeInstruction invocation)
+				{
+					if (invocation.owner().asInternalName().equals(WEB_CLIENT_BUILDER))
+					{
+						if (!invocation.name().stringValue().equals("clone"))
+						{
+							events.add(SimpleConditionEvent.violated(javaClass,
+									methodName + "() calls WebClient.Builder." + invocation.name().stringValue()
+											+ "() directly at line " + builderFieldLine
+											+ ", clone() the builder first"));
+						}
+						pendingBuilderField = false;
+					}
+					else if (invocation.typeSymbol().returnType().descriptorString().equals("V"))
+					{
+						// The builder reference was passed as an argument and is gone.
+						pendingBuilderField = false;
+					}
+				}
+			}
+
+			if (instruction instanceof FieldInstruction fieldInstruction
+					&& fieldInstruction.opcode() == Opcode.GETFIELD
+					&& fieldInstruction.type().stringValue().equals(WEB_CLIENT_BUILDER_DESCRIPTOR))
+			{
+				pendingBuilderField = true;
+				builderFieldLine = line;
+			}
+		}
+	}
 }

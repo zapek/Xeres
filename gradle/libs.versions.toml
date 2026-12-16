@@ -14,7 +14,7 @@ graalvm = "25.0.5.1"
 jna = "5.19.1"
 jpackage = "2.1.1"
 spring-boot = "4.2.0"
-springdoc-openapi = "3.2.1"
+springdoc-openapi = "3.3.0"
 
 # UI
 javafxplugin = "0.0.14"

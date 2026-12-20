@@ -34,6 +34,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 import static java.util.regex.Pattern.CASE_INSENSITIVE;
@@ -42,6 +43,7 @@ public final class OsUtils
 {
 	private static final Logger log = LoggerFactory.getLogger(OsUtils.class);
 
+	private static final String PORTABLE_MARKER = "Portable";
 	private static final String CASE_FILE_PREFIX = "XeresFileSystemCaseDetectorFile";
 	private static final String CASE_FILE_EXTENSION = "tmp";
 	private static final String LOG_FILE_NAME = "xeres.log";
@@ -463,13 +465,23 @@ public final class OsUtils
 		}
 	}
 
-	/// Checks if we're installed in the system.
+	/// Checks if we're installed in the system and not in portable mode.
 	///
-	/// @return true if we were installed by jpackage
+	/// @return true if we were installed into the system
 	public static boolean isInstalled()
 	{
-		var appPath = System.getProperty("jpackage.app-path");
-		return appPath != null && !appPath.isEmpty();
+		var appPath = System.getProperty("jpackage.app-path"); // Present when jpackaged
+		return appPath != null && !appPath.isEmpty() && getPortableMarker().isEmpty();
+	}
+
+	/// Gets the portable marker file path. This is an empty file that only exists
+	/// within portable installations.
+	///
+	/// @return the marker path if running in portable mode
+	public static Optional<Path> getPortableMarker()
+	{
+		var path = Path.of(PORTABLE_MARKER);
+		return Files.exists(path) ? Optional.of(path) : Optional.empty();
 	}
 
 	private static boolean isExecutable(String name)

@@ -105,11 +105,8 @@ public final class DataDirLocator
 
 	private static String getDataDirFromPortableFileLocation()
 	{
-		var portable = Path.of("portable");
-		if (Files.exists(portable))
-		{
-			return portable.resolveSibling(LOCAL_DATA).toAbsolutePath().toString();
-		}
-		return null;
+		return OsUtils.getPortableMarker()
+				.map(portable -> portable.resolveSibling(LOCAL_DATA).toAbsolutePath().toString())
+				.orElse(null);
 	}
 }

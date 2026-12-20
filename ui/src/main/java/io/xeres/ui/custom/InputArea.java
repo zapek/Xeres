@@ -145,7 +145,7 @@ public class InputArea extends TextArea
 		popup.show(UiUtils.getWindow(this));
 		stickerView.loadStickers(
 				Path.of(OsUtils.getApplicationHome().toString(), STICKERS_DIRECTORY),
-				Path.of(OsUtils.getDataDir().toString(), STICKERS_DIRECTORY));
+				Path.of(OsUtils.isInstalled() ? OsUtils.getDataDir().toString() : "data", STICKERS_DIRECTORY));
 		popup.setAutoHide(true);
 		return true;
 	}

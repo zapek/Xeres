@@ -43,20 +43,24 @@ public final class DefaultProperties
 		// uses the property to know in which mode it is.
 		StartupProperties.setBoolean(HTTPS, "true", Origin.PROPERTY);
 
-		// If we're running from jpackage (aka, we're a final installation),
-		// then we set the log file to a sensible path. We have to do it early too!
+		var logFile = OsUtils.getLogFile();
 		if (OsUtils.isInstalled())
 		{
-			var logFile = OsUtils.getLogFile();
 			try
 			{
+				// If we're installed, create the 'Logs' directory and set the logging
+				// file there.
 				Files.createDirectories(logFile.getParent());
 				StartupProperties.setString(LOGFILE, logFile.toString(), Origin.PROPERTY);
+				return;
 			}
 			catch (IOException e)
 			{
 				throw new RuntimeException(e);
 			}
 		}
+
+		// If we're in portable mode, log to the current directory.
+		OsUtils.getPortableMarker().ifPresent(_ -> StartupProperties.setString(LOGFILE, logFile.toString(), Origin.PROPERTY));
 	}
 }

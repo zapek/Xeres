@@ -95,11 +95,8 @@ public class CacheDirConfiguration
 
 	private static String getCacheDirFromPortableFileLocation()
 	{
-		var portable = Path.of("portable");
-		if (Files.exists(portable))
-		{
-			return portable.resolveSibling("Cache").toAbsolutePath().toString();
-		}
-		return null;
+		return OsUtils.getPortableMarker()
+				.map(portable -> portable.resolveSibling("Cache").toAbsolutePath().toString())
+				.orElse(null);
 	}
 }

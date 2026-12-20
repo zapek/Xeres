@@ -6,7 +6,9 @@
 [![CodeQL](https://github.com/zapek/Xeres/actions/workflows/analysis.yml/badge.svg)](https://github.com/zapek/Xeres/actions/workflows/analysis.yml)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=zapek_Xeres&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=zapek_Xeres)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/9469/badge)](https://www.bestpractices.dev/projects/9469)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/zapek/Xeres)
+[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-1f6feb)](https://deepwiki.com/zapek/Xeres)
+
+[![Human Made](docs/humanmade.jpg)](https://thisishumanmade.org/)
 
 [Xeres](https://xeres.io) is a Friend-to-Friend, decentralized and secure application for communication and sharing.
 
@@ -30,7 +32,7 @@
 - 🛠️ Strong and secure encryption (hardware accelerated)
 - 🖥️ Modern user interface with several themes (Java FX, GPU accelerated)
 - 📶 Remote access, access your instance on the go (Android mobile client available [here](https://github.com/zapek/Xeres-Android))
-- 🧠 Created by humans. No AI code generation.
+- 🧠 Created by humans: no AI code generation (see [AI Policy](AI_POLICY.md))
 - 📖 Free software ([GPL](https://www.gnu.org/licenses/quick-guide-gplv3.html))
 - 😃 Available for Windows, Linux and macOS
 

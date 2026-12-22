@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!--
-  ~ Copyright (c) 2019-2025 by David Gerber - https://zapek.com
+  ~ Copyright (c) 2019-2026 by David Gerber - https://zapek.com
   ~
   ~ This file is part of Xeres.
   ~
@@ -32,7 +32,7 @@
                 </graphic>
                 <fx:include fx:id="fileSearchView" source="search.fxml"/>
             </Tab>
-            <Tab fx:id="downloads" text="%search.main.downloads">
+            <Tab fx:id="downloads" text="%downloads">
                 <graphic>
                     <FontIcon iconLiteral="mdi2d-download"/>
                 </graphic>

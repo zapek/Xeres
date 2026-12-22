@@ -25,7 +25,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
-<?import javafx.scene.input.KeyCodeCombination?>
+<?import javafx.scene.input.*?>
 <?import javafx.scene.layout.*?>
 <?import org.kordamp.ikonli.javafx.*?>
 <StackPane fx:id="stackPane" minWidth="640.0" minHeight="460.0" prefWidth="780.0" prefHeight="500.0" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="io.xeres.ui.controller.MainWindowController">
@@ -179,6 +179,14 @@
                         <graphic>
                             <FontIcon iconLiteral="mdi2f-folder-multiple"/>
                         </graphic>
+                    </MenuItem>
+                    <MenuItem fx:id="showDownloads" text="%downloads">
+                        <graphic>
+                            <FontIcon iconLiteral="mdi2d-download"/>
+                        </graphic>
+                        <accelerator>
+                            <KeyCodeCombination alt="UP" code="J" control="UP" meta="UP" shift="UP" shortcut="DOWN"/>
+                        </accelerator>
                     </MenuItem>
                     <MenuItem fx:id="statistics" mnemonicParsing="false" text="%main.menu.statistics">
                         <graphic>

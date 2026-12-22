@@ -31,6 +31,7 @@ import io.xeres.common.util.RemoteUtils;
 import io.xeres.ui.client.ConfigClient;
 import io.xeres.ui.client.LocationClient;
 import io.xeres.ui.client.NotificationClient;
+import io.xeres.ui.client.ShareClient;
 import io.xeres.ui.controller.chat.ChatRoomViewController;
 import io.xeres.ui.controller.file.FileMainController;
 import io.xeres.ui.custom.DelayedAction;
@@ -76,12 +77,14 @@ import org.springframework.stereotype.Component;
 import reactor.core.Disposable;
 
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.text.MessageFormat;
 import java.time.Duration;
 import java.util.ResourceBundle;
 
 import static io.xeres.common.dto.location.LocationConstants.OWN_LOCATION_ID;
+import static io.xeres.common.dto.share.ShareConstants.INCOMING_SHARE;
 import static io.xeres.ui.support.util.UiUtils.getWindow;
 
 @Component
@@ -186,6 +189,9 @@ public class MainWindowController implements WindowController, SmartLifecycle
 	private MenuItem showSharesWindow;
 
 	@FXML
+	private MenuItem showDownloads;
+
+	@FXML
 	private Menu debug;
 
 	@FXML
@@ -257,6 +263,7 @@ public class MainWindowController implements WindowController, SmartLifecycle
 	private final OwnCache ownCache;
 	private final ResourceBundle bundle;
 	private final UriService uriService;
+	private final ShareClient shareClient;
 
 	private int currentUsers;
 	private int totalUsers;
@@ -265,7 +272,7 @@ public class MainWindowController implements WindowController, SmartLifecycle
 
 	private DelayedAction hashingDelayedDisplayAction;
 
-	public MainWindowController(ChatRoomViewController chatRoomViewController, LocationClient locationClient, TrayService trayService, WindowManager windowManager, Environment environment, ConfigClient configClient, NotificationClient notificationClient, @Lazy UpdateService updateService, OwnCache ownCache, ResourceBundle bundle, UriService uriService)
+	public MainWindowController(ChatRoomViewController chatRoomViewController, LocationClient locationClient, TrayService trayService, WindowManager windowManager, Environment environment, ConfigClient configClient, NotificationClient notificationClient, @Lazy UpdateService updateService, OwnCache ownCache, ResourceBundle bundle, UriService uriService, ShareClient shareClient)
 	{
 		this.chatRoomViewController = chatRoomViewController;
 		this.locationClient = locationClient;
@@ -278,6 +285,7 @@ public class MainWindowController implements WindowController, SmartLifecycle
 		this.ownCache = ownCache;
 		this.bundle = bundle;
 		this.uriService = uriService;
+		this.shareClient = shareClient;
 	}
 
 	@Override
@@ -312,6 +320,16 @@ public class MainWindowController implements WindowController, SmartLifecycle
 		showSettingsWindow.setOnAction(_ -> windowManager.openSettings());
 
 		showSharesWindow.setOnAction(_ -> windowManager.openShare());
+
+		showDownloads.setOnAction(_ -> shareClient.findAll()
+				.filter(share -> share.getId() == INCOMING_SHARE)
+				.next()
+				.doOnSuccess(share -> Platform.runLater(() -> {
+							assert share != null;
+							OsUtils.showFolder(Paths.get(share.getPath()).toFile());
+						})
+				)
+				.subscribe());
 
 		exportBackup.setOnAction(event -> {
 			var fileChooser = new FileChooser();

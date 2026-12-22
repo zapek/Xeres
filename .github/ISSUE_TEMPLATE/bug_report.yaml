@@ -53,4 +53,5 @@ body:
         Otherwise the logs location are:
         - Windows: %APPDATA%\Xeres\Logs\xeres.log
         - Linux: $HOME/.local/share/Xeres/Logs/xeres.log
+        - macOS: ~/Library/Application Support/Xeres/Logs/xeres.log
       render: shell

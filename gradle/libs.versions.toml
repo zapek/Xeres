@@ -41,7 +41,7 @@ speex = "0.9.8"
 testfx = "4.0.18"
 twelvemonkeys = "3.15.3"
 webcam-capture = "0.3.12"
-zxing = "3.5.4"
+zxing = "3.6.0"
 windpapi = "2.2.0"
 
 # Test

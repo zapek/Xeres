@@ -20,6 +20,7 @@
 package io.xeres.ui.support.splash;
 
 import io.xeres.common.i18n.I18nUtils;
+import org.apache.commons.lang3.SystemUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -164,7 +165,8 @@ public final class SplashService
 
 	private void setupWindowSplash()
 	{
-		if (splashParameters == null || getSplashScreen() != null || splashWindow != null)
+		// Yes! This doesn't work on macOS (hangs when closing). Go figure...
+		if (SystemUtils.IS_OS_MAC || splashParameters == null || getSplashScreen() != null || splashWindow != null)
 		{
 			return;
 		}

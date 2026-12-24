@@ -42,8 +42,7 @@ import java.io.IOException;
 import java.util.ResourceBundle;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.*;
 import static reactor.core.publisher.Mono.when;
 
 @ExtendWith({ApplicationExtension.class, MockitoExtension.class})
@@ -73,12 +72,12 @@ class AccountCreationWindowControllerTest
 
 		when(configClient.getUsername()).thenReturn(Mono.just(new UsernameResponse("username")));
 		when(configClient.getHostname()).thenReturn(Mono.just(new HostnameResponse("hostname")));
-		when(configClient.createProfile(anyString(), any())).thenReturn(Mono.just(Void.class));
+		when(configClient.createProfile(anyString(), any(), nullable(String.class))).thenReturn(Mono.just(Void.class));
 
 		Parent root = loader.load();
 
 		assertNotNull(root);
 
-		controller.generateProfileAndLocation("foo", "bar", new ScrambledString("boh"));
+		controller.generateProfileAndLocation("foo", "bar", new ScrambledString("boh"), null);
 	}
 }

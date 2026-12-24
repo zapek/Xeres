@@ -85,7 +85,7 @@ public class ProfileService
 	}
 
 	@Transactional
-	public ResourceCreationState generateProfileKeys(String name, ScrambledString passphrase)
+	public ResourceCreationState generateProfileKeys(String name, ScrambledString passphrase, String passwordHint)
 	{
 		if (hasOwnProfile())
 		{
@@ -111,7 +111,7 @@ public class ProfileService
 
 			log.info("Successfully generated PGP key pair, id: {}", Id.toString(pgpSecretKey.getKeyID()));
 
-			createOwnProfile(name, pgpSecretKey, pgpPublicKey);
+			createOwnProfile(name, pgpSecretKey, pgpPublicKey, passwordHint);
 			return CREATED;
 		}
 		catch (PGPException | IOException | InvalidKeyException e)
@@ -122,29 +122,29 @@ public class ProfileService
 	}
 
 	@Transactional
-	public void createOwnProfile(String name, PGPSecretKey pgpSecretKey, PGPPublicKey pgpPublicKey) throws IOException, PGPException, InvalidKeyException
+	public void createOwnProfile(String name, PGPSecretKey pgpSecretKey, PGPPublicKey pgpPublicKey, String passwordHint) throws IOException, PGPException, InvalidKeyException
 	{
 		var ownProfile = Profile.createOwnProfile(name, pgpPublicKey.getKeyID(), pgpPublicKey.getCreationTime().toInstant(), new ProfileFingerprint(pgpPublicKey.getFingerprint()), pgpPublicKey.getEncoded());
 		profileRepository.save(ownProfile);
 		var databaseEncryptor = DatabaseEncryptor.getInstance();
 		var passphrase = new ScrambledString(databaseEncryptor.getDatabasePassword());
-		saveSecretProfileKey(pgpSecretKey);
+		saveSecretProfileKey(pgpSecretKey, passwordHint);
 		databaseEncryptor.lockDatabasePassword(passphrase);
 		passphrase.dispose();
 	}
 
-	private void saveSecretProfileKey(PGPSecretKey pgpSecretKey) throws IOException
+	private void saveSecretProfileKey(PGPSecretKey pgpSecretKey, String passwordHint) throws IOException
 	{
-		ProfileFileUtils.saveSecretProfileKey(pgpSecretKey);
+		ProfileFileUtils.saveSecretProfileKey(pgpSecretKey, passwordHint);
 	}
 
-	public void changeProfilePassphrase(ScrambledString oldPassphrase, ScrambledString passphrase)
+	public void changeProfilePassphrase(ScrambledString oldPassphrase, ScrambledString passphrase, String passwordHint)
 	{
 		try
 		{
 			var pgpSecretKey = PGP.getPGPSecretKey(getSecretProfileKey());
 			var newSecretKey = PGP.changePassphrase(pgpSecretKey, oldPassphrase, passphrase);
-			saveSecretProfileKey(newSecretKey);
+			saveSecretProfileKey(newSecretKey, passwordHint);
 		}
 		catch (InvalidKeyException e)
 		{
@@ -182,7 +182,7 @@ public class ProfileService
 	public void transferSecretProfileKeyData(byte[] data) throws IOException, InvalidKeyException
 	{
 		var pgpSecretKey = PGP.getPGPSecretKey(data);
-		saveSecretProfileKey(pgpSecretKey);
+		saveSecretProfileKey(pgpSecretKey, null);
 	}
 
 	public boolean hasSecretProfileKey()

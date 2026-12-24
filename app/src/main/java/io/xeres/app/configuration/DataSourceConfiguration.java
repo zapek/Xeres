@@ -24,6 +24,8 @@ import io.xeres.app.application.environment.DatabaseEncryptor;
 import io.xeres.app.properties.DatabaseProperties;
 import io.xeres.app.service.uibridge.UiBridgeService;
 import io.xeres.app.service.uibridge.UiBridgeService.SplashStatus;
+import io.xeres.app.util.ProfileFileUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.bouncycastle.openpgp.PGPException;
 import org.h2.tools.ChangeFileEncryption;
 import org.h2.tools.Upgrade;
@@ -43,6 +45,7 @@ import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.security.InvalidKeyException;
 import java.sql.SQLException;
+import java.text.MessageFormat;
 import java.util.Properties;
 import java.util.ResourceBundle;
 
@@ -132,7 +135,15 @@ public class DataSourceConfiguration
 		catch (PGPException _)
 		{
 			uiBridgeService.closeSplashScreen(); // Don't put the error below the splash screen
-			throw new IllegalArgumentException(bundle.getString("mui.wrong-password"));
+			var hint = ProfileFileUtils.getPassphraseHint();
+			if (StringUtils.isNotBlank(hint))
+			{
+				throw new IllegalArgumentException(MessageFormat.format(bundle.getString("mui.wrong-password-with-hint"), hint));
+			}
+			else
+			{
+				throw new IllegalArgumentException(bundle.getString("mui.wrong-password"));
+			}
 		}
 		return builder.build();
 	}

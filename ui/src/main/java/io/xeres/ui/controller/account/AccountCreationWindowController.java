@@ -89,6 +89,9 @@ public class AccountCreationWindowController implements WindowController
 	private PasswordTextField passwordConfirm;
 
 	@FXML
+	private TextField passwordHint;
+
+	@FXML
 	private ProgressIndicator progress;
 
 	@FXML
@@ -152,7 +155,7 @@ public class AccountCreationWindowController implements WindowController
 			{
 				if (isPasswordCompliant(password, passwordStrength))
 				{
-					generateProfileAndLocation(profileNameText, locationNameText, new ScrambledString(password.getPassword()));
+					generateProfileAndLocation(profileNameText, locationNameText, new ScrambledString(password.getPassword()), passwordHint.getText());
 				}
 			}
 		});
@@ -296,19 +299,20 @@ public class AccountCreationWindowController implements WindowController
 		locationName.setDisable(inProgress);
 		password.setDisable(inProgress);
 		passwordConfirm.setDisable(inProgress);
+		passwordHint.setDisable(inProgress);
 		importBackup.setDisable(inProgress);
 		progress.setVisible(inProgress);
 		titledPane.setExpanded(!inProgress);
 	}
 
-	public void generateProfileAndLocation(String profileName, String locationName, ScrambledString passphrase)
+	public void generateProfileAndLocation(String profileName, String locationName, ScrambledString passphrase, String passwordHint)
 	{
 		setInProgress(true);
 		progress.setProgress(0.25);
 
 		status.setText(bundle.getString("account.generation.profile-keys"));
 
-		configClient.createProfile(profileName, passphrase).doOnSuccess(_ -> Platform.runLater(() -> generateLocation(profileName, locationName, passphrase)))
+		configClient.createProfile(profileName, passphrase, passwordHint).doOnSuccess(_ -> Platform.runLater(() -> generateLocation(profileName, locationName, passphrase)))
 				.doOnError(e -> Platform.runLater(() -> {
 					UiUtils.webAlertError(e);
 					setInProgress(false);

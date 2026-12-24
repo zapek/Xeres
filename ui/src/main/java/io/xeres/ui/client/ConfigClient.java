@@ -61,9 +61,9 @@ public class ConfigClient
 				.build();
 	}
 
-	public Mono<Void> createProfile(String name, ScrambledString passphrase)
+	public Mono<Void> createProfile(String name, ScrambledString passphrase, String passwordHint)
 	{
-		var profileRequest = new OwnProfileRequest(name);
+		var profileRequest = new OwnProfileRequest(name, passwordHint);
 
 		return webClient.post()
 				.uri("/profile")
@@ -102,13 +102,13 @@ public class ConfigClient
 	/// @param oldPassphrase the old passphrase, is disposed automatically, do not dispose yourself or reuse
 	/// @param passphrase    the new passphrase, is disposed automatically, do not dispose yourself or reuse
 	/// @return nothing
-	public Mono<Void> changePassphrase(ScrambledString oldPassphrase, ScrambledString passphrase)
+	public Mono<Void> changePassphrase(ScrambledString oldPassphrase, ScrambledString passphrase, String passwordHint)
 	{
 		var oldPassphraseInsecure = oldPassphrase.getAsInsecureString();
 		var newPassphraseInsecure = passphrase.getAsInsecureString();
 		oldPassphrase.dispose();
 		passphrase.dispose();
-		var changePassphraseRequest = new ChangePassphraseRequest(newPassphraseInsecure);
+		var changePassphraseRequest = new ChangePassphraseRequest(newPassphraseInsecure, passwordHint);
 
 		return webClient.post()
 				.uri("/change-passphrase")

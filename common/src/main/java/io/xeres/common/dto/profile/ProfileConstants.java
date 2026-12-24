@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2019-2023 by David Gerber - https://zapek.com
+ * Copyright (c) 2019-2026 by David Gerber - https://zapek.com
  *
  * This file is part of Xeres.
  *
@@ -23,6 +23,8 @@ public final class ProfileConstants
 {
 	public static final int NAME_LENGTH_MIN = 2;
 	public static final int NAME_LENGTH_MAX = 30;
+
+	public static final int PASSWORD_HINT_LENGTH_MAX = 512;
 
 	public static final long NO_PROFILE_ID = 0L;
 	public static final long OWN_PROFILE_ID = 1L;

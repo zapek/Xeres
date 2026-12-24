@@ -144,7 +144,7 @@ class BackupServiceTest
 
 		var secretKeyCaptor = ArgumentCaptor.forClass(PGPSecretKey.class);
 		var publicKeyCaptor = ArgumentCaptor.forClass(PGPPublicKey.class);
-		verify(profileService).createOwnProfile(anyString(), secretKeyCaptor.capture(), publicKeyCaptor.capture());
+		verify(profileService).createOwnProfile(anyString(), secretKeyCaptor.capture(), publicKeyCaptor.capture(), isNull());
 		assertEquals(pgpSecretKey.getKeyID(), secretKeyCaptor.getValue().getKeyID());
 		assertArrayEquals(pgpSecretKey.getFingerprint(), publicKeyCaptor.getValue().getFingerprint());
 		verify(locationService).createOwnLocation(eq("Home"), any(KeyPair.class), any(byte[].class));
@@ -176,7 +176,7 @@ class BackupServiceTest
 
 		backupService.restore(new MockMultipartFile("backup.xml", result), "newLocation", passphrase);
 
-		verify(profileService).createOwnProfile(anyString(), any(PGPSecretKey.class), any(PGPPublicKey.class));
+		verify(profileService).createOwnProfile(anyString(), any(PGPSecretKey.class), any(PGPPublicKey.class), isNull());
 		verify(locationService).generateOwnLocation(eq("newLocation"), any(ScrambledString.class));
 		verify(identityRsService).generateOwnIdentity(anyString(), eq(true), any(ScrambledString.class));
 	}
@@ -225,7 +225,7 @@ class BackupServiceTest
 		assertThatThrownBy(() -> backupService.importProfileFromRs(file, "Home", passphrase))
 				.isInstanceOf(IllegalArgumentException.class);
 
-		verify(profileService, never()).createOwnProfile(anyString(), any(PGPSecretKey.class), any(PGPPublicKey.class));
+		verify(profileService, never()).createOwnProfile(anyString(), any(PGPSecretKey.class), any(PGPPublicKey.class), any());
 		verify(locationService, never()).generateOwnLocation(anyString(), any(ScrambledString.class));
 		verify(identityRsService, never()).generateOwnIdentity(anyString(), anyBoolean(), any(ScrambledString.class));
 	}
@@ -240,7 +240,7 @@ class BackupServiceTest
 		backupService.importProfileFromRs(file, "Home", newPassphrase);
 
 		var captor = ArgumentCaptor.forClass(PGPSecretKey.class);
-		verify(profileService).createOwnProfile(eq("Foo"), captor.capture(), any(PGPPublicKey.class));
+		verify(profileService).createOwnProfile(eq("Foo"), captor.capture(), any(PGPPublicKey.class), isNull());
 		verify(locationService).generateOwnLocation(eq("Home"), eq(newPassphrase));
 		verify(identityRsService).generateOwnIdentity(eq("Foo"), eq(true), eq(newPassphrase));
 
@@ -276,7 +276,7 @@ class BackupServiceTest
 
 		backupService.importProfileFromRs(file, "Home", newPassphrase);
 
-		verify(profileService).createOwnProfile(eq("Foo"), any(PGPSecretKey.class), any(PGPPublicKey.class));
+		verify(profileService).createOwnProfile(eq("Foo"), any(PGPSecretKey.class), any(PGPPublicKey.class), isNull());
 		verify(locationService).generateOwnLocation(eq("Home"), eq(newPassphrase));
 		verify(identityRsService).generateOwnIdentity(eq("Foo"), eq(true), eq(newPassphrase));
 	}

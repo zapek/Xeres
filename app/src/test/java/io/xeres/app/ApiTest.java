@@ -93,7 +93,7 @@ class ApiTest
 	@Order(1)
 	void createOwnProfile()
 	{
-		var profileRequest = new OwnProfileRequest(PROFILE_NAME);
+		var profileRequest = new OwnProfileRequest(PROFILE_NAME, null);
 
 		webTestClient.post()
 				.uri(CONFIG_PATH + "/profile")

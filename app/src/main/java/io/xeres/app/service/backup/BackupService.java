@@ -393,7 +393,7 @@ public class BackupService
 	{
 		var pgpSecretKey = PGP.getPGPSecretKey(privateKey);
 		var pgpPublicKey = PGP.getPGPPublicKey(publicKey);
-		profileService.createOwnProfile(name, pgpSecretKey, pgpPublicKey);
+		profileService.createOwnProfile(name, pgpSecretKey, pgpPublicKey, null);
 	}
 
 	private void createOwnLocation(String name, byte[] privateKey, byte[] publicKey, byte[] x509Certificate) throws NoSuchAlgorithmException, InvalidKeySpecException, CertificateException

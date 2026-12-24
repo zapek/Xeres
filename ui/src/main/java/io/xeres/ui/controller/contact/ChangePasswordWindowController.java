@@ -33,6 +33,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.TextField;
 import javafx.util.Duration;
 import me.gosimple.nbvcxz.Nbvcxz;
 import net.rgielen.fxweaver.core.FxmlView;
@@ -51,6 +52,9 @@ public class ChangePasswordWindowController implements WindowController
 
 	@FXML
 	private PasswordTextField password;
+
+	@FXML
+	private TextField passwordHint;
 
 	@FXML
 	private Label passwordStrengthLabel;
@@ -101,7 +105,7 @@ public class ChangePasswordWindowController implements WindowController
 			{
 				if (isPasswordCompliant(password, passwordStrength))
 				{
-					configClient.changePassphrase(new ScrambledString(oldPassword.getPassword()), new ScrambledString(password.getPassword()))
+					configClient.changePassphrase(new ScrambledString(oldPassword.getPassword()), new ScrambledString(password.getPassword()), passwordHint.getText())
 							.doOnSuccess(_ -> Platform.runLater(() -> {
 								Requester.showInfo(I18nUtils.getBundle().getString("contact.password.success"));
 								UiUtils.closeWindow(changeButton);

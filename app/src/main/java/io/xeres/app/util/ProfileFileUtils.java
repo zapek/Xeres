@@ -20,14 +20,17 @@
 package io.xeres.app.util;
 
 import io.xeres.app.application.environment.DataDirLocator;
+import org.apache.commons.lang3.StringUtils;
 import org.bouncycastle.openpgp.PGPSecretKey;
 
 import java.io.*;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 public final class ProfileFileUtils
 {
 	private static final String PROFILE_FILE = "profile.sec";
+	private static final String PROFILE_HINT = "profile.hint";
 
 	private ProfileFileUtils()
 	{
@@ -57,12 +60,34 @@ public final class ProfileFileUtils
 		}
 	}
 
-	public static void saveSecretProfileKey(PGPSecretKey pgpSecretKey) throws IOException
+	public static void saveSecretProfileKey(PGPSecretKey pgpSecretKey, String passwordHint) throws IOException
 	{
-		var filePath = Path.of(DataDirLocator.getDataDir(), PROFILE_FILE);
-		try (OutputStream out = new FileOutputStream(filePath.toFile()))
+		var profile = Path.of(DataDirLocator.getDataDir(), PROFILE_FILE);
+		try (OutputStream out = new FileOutputStream(profile.toFile()))
 		{
 			pgpSecretKey.encode(out);
+		}
+		var hint = Path.of(DataDirLocator.getDataDir(), PROFILE_HINT);
+		if (StringUtils.isNotBlank(passwordHint))
+		{
+			Files.writeString(hint, passwordHint);
+		}
+		else
+		{
+			Files.deleteIfExists(hint);
+		}
+	}
+
+	public static String getPassphraseHint()
+	{
+		var hint = Path.of(DataDirLocator.getDataDir(), PROFILE_HINT);
+		try
+		{
+			return Files.readString(hint);
+		}
+		catch (IOException _)
+		{
+			return null;
 		}
 	}
 }

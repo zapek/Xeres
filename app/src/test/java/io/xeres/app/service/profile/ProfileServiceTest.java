@@ -86,7 +86,7 @@ class ProfileServiceTest
 			var databaseEncryptorMock = mock(DatabaseEncryptor.class);
 			when(databaseEncryptorMock.getDatabasePassword()).thenReturn(passphrase.getAsCharArrayToClear());
 			databaseEncryptorMockedStatic.when(DatabaseEncryptor::getInstance).thenReturn(databaseEncryptorMock);
-			Assertions.assertEquals(ResourceCreationState.CREATED, profileService.generateProfileKeys(name, passphrase));
+			Assertions.assertEquals(ResourceCreationState.CREATED, profileService.generateProfileKeys(name, passphrase, "hint"));
 		}
 
 		var profile = ArgumentCaptor.forClass(Profile.class);
@@ -101,7 +101,7 @@ class ProfileServiceTest
 
 		when(profileRepository.findById(ProfileConstants.OWN_PROFILE_ID)).thenReturn(Optional.of(ProfileFakes.createProfile()));
 
-		assertEquals(ResourceCreationState.ALREADY_EXISTS, profileService.generateProfileKeys(name, new ScrambledString()));
+		assertEquals(ResourceCreationState.ALREADY_EXISTS, profileService.generateProfileKeys(name, new ScrambledString(), null));
 
 		verify(profileRepository, never()).save(any(Profile.class));
 	}
@@ -111,7 +111,7 @@ class ProfileServiceTest
 	{
 		var name = "";
 
-		assertThatThrownBy(() -> profileService.generateProfileKeys(name, new ScrambledString()))
+		assertThatThrownBy(() -> profileService.generateProfileKeys(name, new ScrambledString(), null))
 				.isInstanceOf(IllegalArgumentException.class)
 				.hasMessageContaining("too short");
 
@@ -123,7 +123,7 @@ class ProfileServiceTest
 	{
 		var name = "12345678900987654321123456789098765432120987676543432123456798765";
 
-		assertThatThrownBy(() -> profileService.generateProfileKeys(name, new ScrambledString()))
+		assertThatThrownBy(() -> profileService.generateProfileKeys(name, new ScrambledString(), null))
 				.isInstanceOf(IllegalArgumentException.class)
 				.hasMessageContaining("too long");
 

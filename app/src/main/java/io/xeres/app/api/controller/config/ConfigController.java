@@ -106,7 +106,7 @@ public class ConfigController
 		var securePassPhrase = new ScrambledString(passphrase);
 		log.debug("Processing creation of Profile {}", name);
 
-		var status = profileService.generateProfileKeys(name, securePassPhrase);
+		var status = profileService.generateProfileKeys(name, securePassPhrase, ownProfileRequest.passwordHint());
 		securePassPhrase.dispose();
 
 		if (status == FAILED)
@@ -298,7 +298,7 @@ public class ConfigController
 	{
 		var scrambledOldPassphrase = new ScrambledString(passphrase);
 		var scrambledNewPassphrase = new ScrambledString(request.passphrase());
-		profileService.changeProfilePassphrase(scrambledOldPassphrase, scrambledNewPassphrase);
+		profileService.changeProfilePassphrase(scrambledOldPassphrase, scrambledNewPassphrase, request.passwordHint());
 		scrambledOldPassphrase.dispose();
 		scrambledNewPassphrase.dispose();
 		DatabaseEncryptor.getInstance().setNeedsNewPassphrase(false);

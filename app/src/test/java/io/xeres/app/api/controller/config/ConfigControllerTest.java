@@ -89,41 +89,41 @@ class ConfigControllerTest extends AbstractControllerTest
 	@Test
 	void CreateProfile_Success() throws Exception
 	{
-		var profileRequest = new OwnProfileRequest("test node");
+		var profileRequest = new OwnProfileRequest("test node", null);
 
-		when(profileService.generateProfileKeys(eq(profileRequest.name()), any())).thenReturn(ResourceCreationState.CREATED);
+		when(profileService.generateProfileKeys(eq(profileRequest.name()), any(), any())).thenReturn(ResourceCreationState.CREATED);
 
 		mvc.perform(postJson(BASE_URL + "/profile", "", profileRequest))
 				.andExpect(status().isCreated())
 				.andExpect(header().string("Location", "http://localhost" + PROFILES_PATH + "/" + 1L));
 
-		verify(profileService).generateProfileKeys(eq(profileRequest.name()), any());
+		verify(profileService).generateProfileKeys(eq(profileRequest.name()), any(), any());
 	}
 
 	@Test
 	void CreateProfile_Failure() throws Exception
 	{
-		var ownProfileRequest = new OwnProfileRequest("test node");
+		var ownProfileRequest = new OwnProfileRequest("test node", null);
 
-		when(profileService.generateProfileKeys(eq(ownProfileRequest.name()), any())).thenReturn(ResourceCreationState.FAILED);
+		when(profileService.generateProfileKeys(eq(ownProfileRequest.name()), any(), any())).thenReturn(ResourceCreationState.FAILED);
 
 		mvc.perform(postJson(BASE_URL + "/profile", "", ownProfileRequest))
 				.andExpect(status().isInternalServerError());
 
-		verify(profileService).generateProfileKeys(eq(ownProfileRequest.name()), any());
+		verify(profileService).generateProfileKeys(eq(ownProfileRequest.name()), any(), any());
 	}
 
 	@Test
 	void CreateProfile_AlreadyExists_Failure() throws Exception
 	{
-		var profileRequest = new OwnProfileRequest("test node");
+		var profileRequest = new OwnProfileRequest("test node", null);
 
-		when(profileService.generateProfileKeys(eq(profileRequest.name()), any())).thenReturn(ResourceCreationState.ALREADY_EXISTS);
+		when(profileService.generateProfileKeys(eq(profileRequest.name()), any(), any())).thenReturn(ResourceCreationState.ALREADY_EXISTS);
 
 		mvc.perform(postJson(BASE_URL + "/profile", "", profileRequest))
 				.andExpect(status().isOk());
 
-		verify(profileService).generateProfileKeys(eq(profileRequest.name()), any());
+		verify(profileService).generateProfileKeys(eq(profileRequest.name()), any(), any());
 	}
 
 	@ParameterizedTest
@@ -133,7 +133,7 @@ class ConfigControllerTest extends AbstractControllerTest
 	})
 	void CreateProfile_BadName_Failure(String name) throws Exception
 	{
-		var ownProfileRequest = new OwnProfileRequest(name);
+		var ownProfileRequest = new OwnProfileRequest(name, null);
 
 		mvc.perform(postJson(BASE_URL + "/profile", ownProfileRequest))
 				.andExpect(status().isBadRequest());
@@ -466,7 +466,7 @@ class ConfigControllerTest extends AbstractControllerTest
 	@Test
 	void ChangePassphrase_Success() throws Exception
 	{
-		var request = new ChangePassphraseRequest("new-passphrase");
+		var request = new ChangePassphraseRequest("new-passphrase", "hint");
 
 		try (var databaseEncryptorMockedStatic = mockStatic(DatabaseEncryptor.class))
 		{
@@ -476,7 +476,7 @@ class ConfigControllerTest extends AbstractControllerTest
 			mvc.perform(postJson(BASE_URL + "/change-passphrase", "old-passphrase", request))
 					.andExpect(status().isOk());
 
-			verify(profileService).changeProfilePassphrase(any(ScrambledString.class), any(ScrambledString.class));
+			verify(profileService).changeProfilePassphrase(any(ScrambledString.class), any(ScrambledString.class), eq("hint"));
 			verify(databaseEncryptorMock).setNeedsNewPassphrase(false);
 		}
 	}

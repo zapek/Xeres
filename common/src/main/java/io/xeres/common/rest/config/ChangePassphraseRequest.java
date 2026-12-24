@@ -20,7 +20,13 @@
 package io.xeres.common.rest.config;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
-public record ChangePassphraseRequest(@NotNull String passphrase)
+import static io.xeres.common.dto.profile.ProfileConstants.PASSWORD_HINT_LENGTH_MAX;
+
+public record ChangePassphraseRequest(
+		@NotNull String passphrase,
+		@Size(max = PASSWORD_HINT_LENGTH_MAX, message = "hint must not be bigger than " + PASSWORD_HINT_LENGTH_MAX + " characters.")
+		String passwordHint)
 {
 }

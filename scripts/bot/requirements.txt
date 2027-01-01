@@ -2,9 +2,9 @@ cachetools==8.0.5
 certifi==2026.11.20
 charset-normalizer==3.5.3
 docopt==0.6.2
-idna==3.20
+idna==3.22
 requests==2.34.2
 stomp.py==9.0.0
-urllib3==2.8.0
+urllib3==2.8.1
 websocket-client==1.9.2
 

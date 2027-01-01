@@ -1,4 +1,4 @@
-cachetools==8.0.3
+cachetools==8.0.5
 certifi==2026.11.20
 charset-normalizer==3.5.3
 docopt==0.6.2
